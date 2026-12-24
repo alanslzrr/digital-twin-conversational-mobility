@@ -61,7 +61,13 @@ const root = resolve(import.meta.dirname, "../../..");
 const git = (...args: string[]) =>
   execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
 /** Sources that decide a result: agent, tool definitions, contracts, cases. */
-const evaluated = ["apps", "packages", "patches", "pnpm-lock.yaml"];
+const evaluated = [
+  "apps",
+  "packages",
+  "patches",
+  "pnpm-lock.yaml",
+  ":(exclude)apps/agent-evaluation/results",
+];
 const revision = () => ({
   commit: git("rev-parse", "HEAD"),
   uncommittedChanges: Boolean(git("status", "--porcelain", ...evaluated)),
