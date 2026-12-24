@@ -1,0 +1,33 @@
+{
+  "startedAt": "2026-12-24T20:52:14.109Z",
+  "configuration": {
+    "casesVersion": "2026-12-24.1",
+    "frozenClock": "2026-12-15T09:00:00.000Z",
+    "commit": "92e9e554ec7fd42164c39893712e79cf2417cb05",
+    "uncommittedChanges": false,
+    "model": {
+      "id": "qwen3.5:9b",
+      "contextTokens": 32768,
+      "maxOutputTokens": 2048,
+      "parameters": {
+        "temperature": 0,
+        "seed": 7,
+        "reasoning_effort": "none"
+      },
+      "server": "Ollama 0.40.25",
+      "digest": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911"
+    }
+  },
+  "hardware": {
+    "cpu": "Apple M4 Pro",
+    "cores": 14,
+    "memoryGiB": 24,
+    "system": "Darwin 27.3.0",
+    "node": "v24.21.0"
+  },
+  "rescored": {
+    "at": "2026-12-24T23:24:03.558Z",
+    "commit": "9ce01dec745aca99084f73134f75ee90840c64f5",
+    "uncommittedChanges": false
+  }
+}
