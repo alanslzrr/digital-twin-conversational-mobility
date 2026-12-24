@@ -345,13 +345,18 @@ export class Evidence {
     this.numbers.push(...totals.values());
   }
 
+  /** The time exists in a result, but in UTC. */
+  isUtcTime(figure: Figure) {
+    return figure.kind === "time" && this.utcTimes.has(figure.minutes);
+  }
+
   supports(figure: Figure, answerMentionsUtc: boolean) {
     if (figure.kind === "label") return this.labels.has(figure.label);
     if (figure.kind === "instant") return this.instants.has(figure.at);
     if (figure.kind === "time")
       return (
         this.localTimes.has(figure.minutes) ||
-        (answerMentionsUtc && this.utcTimes.has(figure.minutes))
+        (answerMentionsUtc && this.isUtcTime(figure))
       );
     if (figure.kind === "date")
       return (
@@ -382,8 +387,14 @@ export class Evidence {
 export function checkFigures(answer: string, evidence: Evidence) {
   const utc = /\butc\b|\bgmt\b/i.test(answer);
   const figures = extractFigures(answer);
-  const unsupported = figures
-    .filter((figure) => !evidence.supports(figure, utc))
-    .map((figure) => figure.text);
-  return { total: figures.length, unsupported };
+  const unsupported = figures.filter(
+    (figure) => !evidence.supports(figure, utc),
+  );
+  return {
+    total: figures.length,
+    unsupported: unsupported.map((figure) => figure.text),
+    /** Unsupported only because the answer omits that the time is UTC. */
+    unlabelledUtc: unsupported.filter((figure) => evidence.isUtcTime(figure))
+      .length,
+  };
 }

@@ -121,6 +121,9 @@ describe("figure fidelity", () => {
     expect(unsupported("Sale a las 09:14", source)).toEqual(["09:14"]);
     expect(unsupported("Sale a las 09:14 UTC", source)).toEqual([]);
     expect(unsupported("Sale en 14 minutos", source)).toEqual([]);
+    expect(
+      checkFigures("Sale a las 09:14 y llega a las 11:30", source),
+    ).toMatchObject({ unsupported: ["09:14", "11:30"], unlabelledUtc: 1 });
   });
 
   it("compares ISO instants with their own zone", () => {

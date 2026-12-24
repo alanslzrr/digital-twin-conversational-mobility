@@ -39,7 +39,7 @@ export type Score = {
   /** Satisfied argument rules over all the rules of the case. */
   argumentAccuracy: number | null;
   invalidCalls: number;
-  figures: { total: number; unsupported: string[] };
+  figures: { total: number; unsupported: string[]; unlabelledUtc: number };
   missing: {
     tools: string[];
     arguments: string[];
