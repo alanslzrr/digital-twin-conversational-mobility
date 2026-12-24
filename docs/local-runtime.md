@@ -61,6 +61,7 @@ Para desarrollar, `pnpm dev` y `pnpm worker` se ejecutan por separado, con PostG
 | `pnpm check` | Lint, fronteras, tipos, tests offline y builds; sin claves cloud ni inferencias |
 | `pnpm test:control:db` | PostgreSQL desechable, migraciones y pruebas de cuentas/financiación con proveedores y correo ficticios; no toca la DB habitual |
 | `pnpm build:agent` | Compila EVE con Docker; sin inferencias |
+| `pnpm eval:agent --scripted` | Runtime EVE compilado con herramientas congeladas y un modelo ficticio; sin DB, claves ni inferencias. [Evaluación con un modelo real](agent-evaluation.md#ejecutar-la-evaluación) |
 | `pnpm env:doctor` | Requisitos, existencia de archivos de entorno y logins opcionales; no imprime su contenido |
 | `pnpm smoke --production` | HTTP, autenticación MCP, health EVE y rechazo anónimo con servicios arrancados |
 | `pnpm smoke:evaluation` | Crea dos cuentas temporales bajo capacidad para login, CSRF, aislamiento, cuotas y revocación; sin modelo |

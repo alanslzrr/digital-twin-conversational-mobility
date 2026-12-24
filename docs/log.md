@@ -4,6 +4,14 @@
 
 Registro aditivo de revisiones de esta wiki. La evolución anterior se sintetiza en su página propia; no se inventan entradas retrospectivas.
 
+## [2026-12-24] implementación | Evaluación del agente y dependencias corregidas
+
+- Nueva [guía de evaluación](agent-evaluation.md) y [acta de la primera ejecución](acceptance/2026-12-24-agent-evaluation.md): 57 casos, datos congelados, Core de loopback con los schemas reales, paquete EVE de producción y puntuación determinista. Enlazadas desde el índice, el README, el roadmap, la operación local y la referencia del sistema.
+- Resultado con `qwen3.5:9b` en local: 15 de 57 casos en cada una de dos repeticiones. Los modelos alojados no se han evaluado. Los fallos principales son horas UTC sin convertir, respuestas en español a preguntas en inglés y herramientas no utilizadas.
+- CI ejecuta las pruebas de puntuación y `pnpm eval:agent --scripted`; ninguna de las dos llama a un modelo.
+- Actualizados Next.js, Better Auth, SDK MCP, fast-xml-parser, zod, Undici y dependencias transitivas por los avisos de la auditoría; versiones revisadas en la [referencia](reference/system.md), los [recursos](resources/index.md) y las [notas de v0.2.0](releases/v0.2.0.md).
+- Sin cambios en las instrucciones del agente, las herramientas, la base de datos ni los despliegues.
+
 ## [2026-10-08] implementación | Cuentas, roles y consumo LLM multiproveedor
 
 - [Guía vigente](accounts-and-llm.md): migración 0022, bootstrap local explícito, administrador/evaluador, TOTP por sesión, correo cifrado Resend, catálogo administrado, credenciales de solo escritura, patrocinios y ledger transaccional. Actualizadas las guías canónicas, README, fronteras y adaptaciones upstream sin sustituir el chat oficial.
