@@ -62,6 +62,10 @@ const git = (...args: string[]) =>
   execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
 /** Sources that decide a result: agent, tool definitions, contracts, cases. */
 const evaluated = ["apps", "packages", "patches", "pnpm-lock.yaml"];
+const revision = () => ({
+  commit: git("rev-parse", "HEAD"),
+  uncommittedChanges: Boolean(git("status", "--porcelain", ...evaluated)),
+});
 
 async function read(file: string): Promise<CaseResult[]> {
   if (!existsSync(file)) return [];
@@ -196,6 +200,19 @@ async function main() {
     const policy = instructions();
     results = results.map((result) => rescored(result, policy));
     await save();
+    // The answers belong to the original commit and the scores to this one.
+    const meta = JSON.parse(await readFile(metaFile, "utf8"));
+    await writeFile(
+      metaFile,
+      `${JSON.stringify(
+        {
+          ...meta,
+          rescored: { at: new Date().toISOString(), ...revision() },
+        },
+        null,
+        2,
+      )}\n`,
+    );
     return print(await summary());
   }
   if (values["retry-errors"]) {
@@ -214,8 +231,7 @@ async function main() {
   const configuration = {
     casesVersion: values.pilot ? "pilot" : casesVersion,
     frozenClock: frozenNow.toISOString(),
-    commit: git("rev-parse", "HEAD"),
-    uncommittedChanges: Boolean(git("status", "--porcelain", ...evaluated)),
+    ...revision(),
     model: values.scripted
       ? { id: "scripted-reference" }
       : {
