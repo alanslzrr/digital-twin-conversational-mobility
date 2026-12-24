@@ -60,7 +60,11 @@ function metrics(results: CaseResult[]) {
     cases: results.length,
     passed,
     passRate: ratio(passed, results.length),
-    passInterval95: wilson(passed, results.length),
+    // Repetitions of a case are not independent: only a single run has one.
+    passInterval95:
+      new Set(results.map((result) => result.id)).size === results.length
+        ? wilson(passed, results.length)
+        : null,
     runtimeErrors: results.filter((result) => result.transcript.error !== null)
       .length,
     toolPrecision: mean(

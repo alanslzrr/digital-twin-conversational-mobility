@@ -70,6 +70,8 @@ describe("summary", () => {
       [1, 2],
       [2, 1],
     ]);
+    expect(summary.byRun[0]?.passInterval95).toEqual(wilson(2, 2));
+    expect(summary.overall.passInterval95).toBeNull();
     expect(summary.variability).toEqual({
       repeatedCases: 2,
       sameOutcome: 1,
