@@ -60,6 +60,8 @@ jobs:
           done
           test "$(timeout 15 docker version --format '{{.Server.Os}}')" = linux
       - run: pnpm build:agent
+      - name: Evaluate the agent runtime on frozen responses with a scripted model
+        run: pnpm eval:agent --scripted
       - name: Verify local database and HTTP boundaries
         run: |
           pnpm setup:local
