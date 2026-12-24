@@ -17,6 +17,7 @@ Revisión documental general: **02/10/2026**; referencias de arquitectura cloud 
 - [Geocodificación](#geocodificación)
 - [Cloud y alternativas](#cloud-y-alternativas)
 - [Arquitectura para 20–30 usuarios](#arquitectura-para-2030-usuarios)
+- [Evaluación del agente](#evaluación-del-agente--24122026)
 - [Investigaciones aplicadas](#investigaciones-aplicadas)
 - [Criterio documental](#criterio-documental)
 - [Accesos y verificación](#accesos-y-verificación)
@@ -31,7 +32,7 @@ Revisión documental general: **02/10/2026**; referencias de arquitectura cloud 
 | [EVE Next.js](https://github.com/vercel/eve/blob/main/docs/guides/frontend/nextjs.mdx) y [protección de rutas](https://github.com/vercel/eve/blob/main/docs/guides/auth-and-route-protection.md) | Integración del canal y controles de identidad. El guard debe cubrir rutas EVE, no solo middleware | Referencias upstream; conducta local en [guard](../../apps/eve-web/src/evaluation-guard.ts) y [acta historial](../acceptance/2026-09-28-conversation-history.md) |
 | [OpenAI quickstart](https://developers.openai.com/api/docs/quickstart) | Crear una clave y hacer solicitudes desde el servidor | [Pasos de alta](accounts.md#openai-directo); [configuración del modelo](../../apps/eve-web/src/model.ts) |
 | [MCP](https://modelcontextprotocol.io/specification/2025-11-25) y [mcp-handler](https://github.com/vercel-labs/mcp-handler) | Protocolo y adaptador de servidor; los permisos son responsabilidad de la aplicación | Especificación de referencia 2025-11-25; [16 herramientas](../reference/mcp.md) |
-| [Better Auth / Next.js](https://better-auth.com/docs/integrations/next) | Integración de sesiones HTTP | Better Auth 1.7.5; [Core](../../apps/mobility-core/src/better-auth.ts), [operación de cuentas](../evaluation.md) |
+| [Better Auth / Next.js](https://better-auth.com/docs/integrations/next) | Integración de sesiones HTTP | Better Auth 1.7.30; [Core](../../apps/mobility-core/src/better-auth.ts), [operación de cuentas](../evaluation.md) |
 | [OTP](https://docs.opentripplanner.org/en/v2.10.0/) y [release 2.10.0](https://github.com/opentripplanner/OpenTripPlanner/releases/tag/v2.10.0) | Construcción con GTFS/OSM y consulta de rutas | Imagen fijada; [releases](../routing-releases.md), [infraestructura](../../infra/local/compose.yaml) |
 | [GTFS Schedule](https://gtfs.org/documentation/schedule/reference/) | Calendarios, excepciones, horarios y frecuencias. Frecuencia no exacta no es salida exacta | [Preparador CRTM](../../scripts/prepare-crtm.py), [consulta](../../apps/mobility-core/src/crtm.ts) |
 | [GTFS Realtime](https://gtfs.org/documentation/realtime/reference/) | Viajes, paradas, estimaciones y avisos. Aplicar solo con identidad y evidencia | [Reglas RT](../../packages/domain/src/routing-realtime.ts), [routing](../routing-releases.md#tiempo-real-sobre-rutas-previstas) |
@@ -122,6 +123,13 @@ Referencias revisadas el **05/10/2026** para el [spec de evolución](../plans/20
 | [Neon](https://neon.com/pricing) | Dimensionar almacenamiento, cómputo, conexiones y recuperación antes de reutilizar el proyecto preparado; free tier no se presume suficiente. |
 | Skills [nextjs-on-cloudflare](https://github.com/cloudflare/skills/tree/main/skills/nextjs-on-cloudflare) y [aws-iam](https://github.com/aws/agent-toolkit-for-aws/tree/main/skills/core-skills/aws-iam) | Instaladas el 05/10 en el directorio personal de skills; leídas como apoyo de arquitectura. No añadidas al lockfile ni ejecutadas para provisionar. |
 
+## Evaluación del agente · 24/12/2026
+
+| Recurso oficial | Qué explica y conclusión aplicable | Uso local |
+| --- | --- | --- |
+| [Ollama: compatibilidad con Chat Completions](https://docs.ollama.com/api/openai-compatibility) | Servidor local con streaming, herramientas y `reasoning_effort` | Ollama 0.40.25; [ejecución](../agent-evaluation.md#ejecutar-la-evaluación) |
+| [Qwen3.5 9B](https://ollama.com/library/qwen3.5) | Modelo abierto de 9.000 millones de parámetros con uso de herramientas | [Resultados y límites](../acceptance/2026-12-24-agent-evaluation.md) |
+
 ## Investigaciones aplicadas
 
 | Investigación original | Síntesis que se conserva | Implementación/evidencia |
@@ -209,7 +217,7 @@ La [investigación del 05/10/2026](../research/2026-10-05-zero-cost-hosting.md) 
 | --- | --- | --- |
 | [AI SDK: OpenAI-compatible](https://ai-sdk.dev/providers/openai-compatible-providers) | Compatibilidad de protocolo no implica igualdad de parámetros, herramientas, contexto o uso | AI SDK 7.0.112, compatible 3.0.66, adaptador concreto y catálogo por modelo; [transporte](../../apps/eve-web/src/model.ts) |
 | [EVE: capacidades dinámicas](https://eve.dev/docs/guides/dynamic-capabilities) | Resolver al inicio del turno y suministrar contexto explícito; cambiar modelo no conserva necesariamente caché | EVE 0.65.0; [agente](../../apps/eve-web/agent/agent.ts), pruebas de continuidad/compactación |
-| [Better Auth: contraseña](https://www.better-auth.com/docs/authentication/email-password) y [TOTP](https://www.better-auth.com/docs/plugins/2fa) | Tokens de recuperación acotados, revocación de sesiones y verificación MFA; sin impersonación | Better Auth 1.7.5, prueba MFA por sesión y [configuración Core](../../apps/mobility-core/src/better-auth.ts) |
+| [Better Auth: contraseña](https://www.better-auth.com/docs/authentication/email-password) y [TOTP](https://www.better-auth.com/docs/plugins/2fa) | Tokens de recuperación acotados, revocación de sesiones y verificación MFA; sin impersonación | Better Auth 1.7.30, prueba MFA por sesión y [configuración Core](../../apps/mobility-core/src/better-auth.ts) |
 | [Resend: idempotencia](https://resend.com/docs/dashboard/emails/idempotency-keys) y [webhooks](https://resend.com/docs/dashboard/webhooks/verify-webhooks-requests) | Separar aceptación/entrega, verificar firmas y deduplicar; no seguir enlaces de recuperación | SDK 6.32.1, [cola cifrada](../../apps/mobility-core/src/control/mail.ts), sin activación real |
 | [OpenCode Zen](https://opencode.ai/docs/zen/) y [Go](https://opencode.ai/docs/go/) | Usar solo endpoints/modelos compatibles con Chat Completions o Responses; no anunciar Anthropic Messages | Perfiles iniciales desactivados en [0022](../../infra/postgres/migrations/0022_accounts_llm_control.sql) |
 | [Undici: validación TLS, GHSA-w293-vg96-wgc3](https://github.com/advisories/GHSA-w293-vg96-wgc3) | Mantener el transporte y su dependencia de sandbox en la versión 7.x corregida, sin rebajar el gate de seguridad | Core 7.29.1 y override acotado; auditoría del lockfile sin vulnerabilidades conocidas |
