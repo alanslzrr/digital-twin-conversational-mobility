@@ -37,6 +37,10 @@ overrides:
   'undici@7.28.0': 7.30.5
   # GHSA-mrhx-c7xc-m3w5: the OIDC helper pins 4.1.11 exactly.
   'zod@4.1.11': 4.6.7
+  # Vitest development server: patched file access and launch-editor handling.
+  'vite@8.3.0': 8.3.8
+  # Happy DOM test environment: bounded WebSocket pong queue.
+  'ws@8.22.0': 8.23.1
 
 patchedDependencies:
   'eve@0.65.0': patches/eve@0.65.0.patch
