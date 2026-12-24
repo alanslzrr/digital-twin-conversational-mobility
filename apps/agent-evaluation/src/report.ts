@@ -52,8 +52,9 @@ function metrics(results: CaseResult[]) {
     (sum, { score }) => ({
       total: sum.total + score.figures.total,
       unsupported: sum.unsupported + score.figures.unsupported.length,
+      unlabelledUtc: sum.unlabelledUtc + score.figures.unlabelledUtc,
     }),
-    { total: 0, unsupported: 0 },
+    { total: 0, unsupported: 0, unlabelledUtc: 0 },
   );
   return {
     cases: results.length,
