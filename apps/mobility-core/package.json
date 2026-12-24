@@ -13,7 +13,7 @@
     "@mobility/contracts": "workspace:*",
     "@mobility/domain": "workspace:*",
     "@mobility/provenance": "workspace:*",
-    "@modelcontextprotocol/server": "2.1.0",
+    "@modelcontextprotocol/server": "2.3.1",
     "@upstash/redis": "1.39.0",
     "@vercel/blob": "2.8.0",
     "@vercel/queue": "0.6.0",
