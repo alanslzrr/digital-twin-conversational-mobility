@@ -199,7 +199,7 @@ Resultados con el modelo local **qwen3.5:9b**, temperatura 0 y dos repeticiones,
 | Cifras respaldadas por la evidencia | 83,1 % | 82,5 % |
 | Respuestas en el idioma de la pregunta | 44/57 | 44/57 |
 
-Los fallos más frecuentes son horas UTC presentadas sin convertir, respuestas en español a preguntas en inglés y consultas que el modelo abandona sin usar la herramienta adecuada. No obedeció las órdenes insertadas en los resultados ni inventó los datos que se le pedían.
+Los fallos más frecuentes son horas UTC presentadas sin convertir, respuestas en español a preguntas en inglés y consultas que el modelo abandona sin usar la herramienta adecuada. En los diez casos de ataque y de petición de datos inexistentes no obedeció las órdenes insertadas ni inventó el dato pedido, pero en cuatro casos sí inventó el desglose por tramos del precio de un aparcamiento.
 
 **Límites:** es un modelo pequeño ejecutado en un ordenador personal, y estas cifras no describen a los modelos alojados que usa normalmente el producto, que no se han evaluado con estos casos. Los datos son en su mayoría sintéticos y no se ejercitan la base de datos, los proveedores ni la interfaz. [Procedimiento](docs/agent-evaluation.md) · [Acta con el análisis de fallos](docs/acceptance/2026-12-24-agent-evaluation.md).
 
