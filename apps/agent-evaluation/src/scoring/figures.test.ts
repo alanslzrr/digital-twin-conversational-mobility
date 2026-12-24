@@ -53,14 +53,36 @@ describe("figure extraction", () => {
   });
 
   it("reads both ends of a date range", () => {
-    expect(
-      extractFigures("Del 19 al 21 de diciembre").map((figure) =>
-        figure.kind === "date" ? [figure.day, figure.month] : null,
-      ),
-    ).toEqual([
-      [21, 12],
-      [19, 12],
+    for (const text of ["Del 19 al 21 de diciembre", "19-21 de diciembre"])
+      expect(
+        extractFigures(text).map((figure) =>
+          figure.kind === "date" ? [figure.day, figure.month] : null,
+        ),
+      ).toEqual([
+        [19, 12],
+        [21, 12],
+      ]);
+  });
+
+  it("does not read a range of minutes as a date", () => {
+    const kinds = extractFigures(
+      "Vigente desde 2026-01-01. De 31 a 90 minutos",
+    ).map(({ kind, text }) => [kind, text]);
+    expect(kinds).toEqual([
+      ["date", "2026-01-01"],
+      ["number", "31"],
+      ["number", "90"],
     ]);
+  });
+
+  it("keeps the sign of coordinates and temperatures but not of ranges", () => {
+    const values = (text: string) =>
+      extractFigures(text).flatMap((figure) =>
+        figure.kind === "number" ? figure.readings.map((r) => r.value) : [],
+      );
+    expect(values("40.4197, -3.6924")).toEqual([40.4197, -3.6924]);
+    expect(values("mínima de -2 °C")).toEqual([-2]);
+    expect(values("31-90 min")).toEqual([31, 90]);
   });
 });
 
