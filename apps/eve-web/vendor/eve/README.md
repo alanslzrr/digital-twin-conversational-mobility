@@ -165,6 +165,8 @@ vulnerabilities after a frozen-lockfile install. This is not a universal securit
 guarantee. EMT logo permission still requires resolution before public product
 deployment. Release preparation and upgrade/security impact are tracked in
 `docs/releases/v0.2.0.md`; no release or deployment is published by this change.
+Both applications were raised to Next.js 16.4.6 on 24 December 2026; the release
+notes list the other updated packages.
 
 ### Account and multiprovider integration (8 October 2026)
 
