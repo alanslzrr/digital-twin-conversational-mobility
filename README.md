@@ -45,6 +45,7 @@ https://github.com/user-attachments/assets/0e122168-1229-4229-b2bd-24607de5f756
 - [Stack tecnológico](#stack-tecnológico)
 - [Cómo funciona](#cómo-funciona)
 - [Empezar en local](#empezar-en-local)
+- [Evaluación del agente](#evaluación-del-agente)
 - [Datos, privacidad y alcance](#datos-privacidad-y-alcance)
 - [Estructura del repositorio](#estructura-del-repositorio)
 - [Desarrollo y comprobaciones](#desarrollo-y-comprobaciones)
@@ -184,6 +185,24 @@ Si los servicios ya están arrancados, reutilízalos: no inicies un segundo supe
 
 Los mensajes al modelo se facturan en la cuenta de OpenAI configurada.
 
+## Evaluación del agente
+
+El repositorio incluye una evaluación reproducible de las respuestas del agente: **57 casos** en español e inglés que se ejecutan en el runtime EVE de producción con las herramientas reales y resultados congelados. La puntuación es determinista y comprueba herramientas, argumentos, cifras, negativas, advertencias e idioma. Un caso se supera solo si cumple todas sus condiciones.
+
+Resultados con el modelo local **qwen3.5:9b**, temperatura 0 y dos repeticiones, 24 de diciembre de 2026:
+
+| Medida | Repetición 1 | Repetición 2 |
+| --- | ---: | ---: |
+| Casos superados | 15/57 (26 %) | 15/57 (26 %) |
+| Precisión media de herramientas | 96,7 % | 96,0 % |
+| Exhaustividad media de herramientas | 80,4 % | 82,6 % |
+| Cifras respaldadas por la evidencia | 83,1 % | 82,5 % |
+| Respuestas en el idioma de la pregunta | 44/57 | 44/57 |
+
+Los fallos más frecuentes son horas UTC presentadas sin convertir, respuestas en español a preguntas en inglés y consultas que el modelo abandona sin usar la herramienta adecuada. No obedeció las órdenes insertadas en los resultados ni inventó los datos que se le pedían.
+
+**Límites:** es un modelo pequeño ejecutado en un ordenador personal, y estas cifras no describen a los modelos alojados que usa normalmente el producto, que no se han evaluado con estos casos. Los datos son en su mayoría sintéticos y no se ejercitan la base de datos, los proveedores ni la interfaz. [Procedimiento](docs/agent-evaluation.md) · [Acta con el análisis de fallos](docs/acceptance/2026-12-24-agent-evaluation.md).
+
 ## Datos, privacidad y alcance
 
 **Cada dato conserva su procedencia y sus tiempos.** Las respuestas distinguen horarios previstos, estimaciones y observaciones, e indican la fecha y antigüedad de la información utilizada.
@@ -200,6 +219,7 @@ El [roadmap](docs/roadmap.md) recoge el alcance y las decisiones de desarrollo. 
 apps/
   eve-web/          Chat oficial, agente, acceso y conexión MCP
   mobility-core/    Herramientas MCP, proveedores, datos y routing
+  agent-evaluation/ Casos, respuestas congeladas y puntuación del agente
 packages/
   contracts/        Schemas y tipos compartidos
   domain/           Reglas de movilidad e interpretación de datos
@@ -219,6 +239,7 @@ Los datos descargados, grafos, respaldos y credenciales locales viven fuera del 
 ```sh
 pnpm check          # lint, fronteras, tipos, pruebas offline y builds Web/Core
 pnpm build:agent    # compila EVE con Docker local; no hace inferencias
+pnpm eval:agent --scripted  # recorre los casos de evaluación con un modelo ficticio
 ```
 
 Con los servicios arrancados, `pnpm smoke --production` comprueba HTTP, salud y autenticación. Consulta los [comandos de diagnóstico](docs/local-runtime.md#comprobaciones-disponibles) para elegir la comprobación adecuada.
