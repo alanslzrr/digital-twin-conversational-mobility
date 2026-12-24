@@ -106,7 +106,7 @@ function rescored(result: CaseResult, policy: string): CaseResult {
 async function servedBy(baseUrl: string, model: string) {
   const get = async (path: string) => {
     const response = await fetch(new URL(path, baseUrl), {
-      signal: AbortSignal.timeout(3000),
+      signal: AbortSignal.timeout(20_000),
     });
     return response.ok ? response.json() : null;
   };
@@ -249,7 +249,7 @@ async function main() {
       JSON.stringify(previous.configuration) !== JSON.stringify(configuration)
     )
       throw new Error(
-        `${relative(root, metaFile)} describes another configuration. Use another --out.`,
+        `${relative(root, metaFile)} describes another configuration. Use another --out.\nStored: ${JSON.stringify(previous.configuration)}\nCurrent: ${JSON.stringify(configuration)}`,
       );
   } else
     await writeFile(
