@@ -12,7 +12,8 @@
       "!**/pnpm-lock.yaml",
       "!**/.eve",
       "!**/.next",
-      "!**/.output"
+      "!**/.output",
+      "!apps/agent-evaluation/results"
     ]
   },
   "formatter": {
