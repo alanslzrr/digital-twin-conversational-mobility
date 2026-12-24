@@ -2,7 +2,7 @@
 
 [Portada de documentación](README.md) · [Presentación del repositorio](../README.md)
 
-Guías de uso, arquitectura, instalación y mantenimiento de mobai. Actualizado el **14 de octubre de 2026**.
+Guías de uso, arquitectura, instalación y mantenimiento de mobai. Actualizado el **24 de diciembre de 2026**.
 
 **Empieza por [el proyecto en diez minutos](overview.md)** para conocer sus capacidades y ver ejemplos de uso.
 
@@ -35,6 +35,7 @@ Guías de uso, arquitectura, instalación y mantenimiento de mobai. Actualizado 
 | Publicación | [Contribuir](../CONTRIBUTING.md), [versionado y releases](releasing.md), [CHANGELOG](../CHANGELOG.md); [v0.2.0 en preparación](releases/v0.2.0.md): presentación pública y trazas; [v0.1.1](releases/v0.1.1.md): antecedente de interfaz unificada |
 | Publicación | [Licencia MIT](../LICENSE), [componentes de terceros](../README.md#licencia) y [seguridad](../SECURITY.md) |
 | Panel | Seis vistas integradas en [PR #45](https://github.com/alanslzrr/digital-twin-conversational-mobility/pull/45): datos, consultas, fuentes, actividad y telemetría propia. [Operación y actualización](local-runtime.md#actualizar-el-panel) · [validación final](acceptance/2026-10-03-core-dashboard-mobile-closure.md). Runtime habitual reconstruido y smoke correcto; inspección autenticada pendiente. El historial de refinamientos permanece en [Actas](acceptance/index.md) |
+| Calidad | [Evaluación del agente](agent-evaluation.md): casos versionados, respuestas congeladas, puntuación determinista y ejecución con un modelo compatible. [Resultados con un modelo local](acceptance/2026-12-24-agent-evaluation.md) |
 | Fuentes | [Registro por producto](sources/README.md): acceso, atribución, cobertura y evidencia |
 | Fuentes | [CRTM](sources/crtm.md), [DGT](sources/dgt.md), [geocodificación](sources/geocoding.md): semántica específica |
 | Recursos | [Catálogo de referencias](resources/index.md): investigación, documentación oficial y aplicación en el código |

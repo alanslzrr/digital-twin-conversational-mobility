@@ -2,7 +2,7 @@
 
 [Índice](index.md) · [Guía de uso](user-guide.md) · [Operación](local-runtime.md) · [Referencia de acceso](resources/index.md#tecnología)
 
-Procedimientos para crear cuentas, renovar contraseñas, revocar acceso y consultar los límites de sesiones.
+Procedimientos para crear cuentas, renovar contraseñas, revocar acceso y consultar los límites de sesiones. La calidad de las respuestas del agente se mide aparte, en la [evaluación con respuestas congeladas](agent-evaluation.md).
 
 ## En esta página
 
