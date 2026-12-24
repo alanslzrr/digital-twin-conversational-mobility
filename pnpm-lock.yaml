@@ -67,6 +67,30 @@ importers:
         specifier: 5.0.3
         version: 5.0.3(@edge-runtime/vm@3.2.0)(@types/node@24.12.0)(happy-dom@21.0.4)(vite@8.3.8(@types/node@24.12.0)(esbuild@0.27.0)(jiti@2.7.0)(tsx@4.21.0))
 
+  apps/agent-evaluation:
+    dependencies:
+      '@mobility/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@mobility/core':
+        specifier: workspace:*
+        version: link:../mobility-core
+      '@mobility/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
+      '@mobility/provenance':
+        specifier: workspace:*
+        version: link:../../packages/provenance
+      '@modelcontextprotocol/server':
+        specifier: 2.3.1
+        version: 2.3.1
+      mcp-handler:
+        specifier: 2.2.0
+        version: 2.2.0(@modelcontextprotocol/server@2.3.1)(next@16.4.6(@types/node@24.12.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
   apps/eve-web:
     dependencies:
       '@ai-sdk/openai':
