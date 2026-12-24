@@ -151,6 +151,15 @@ export function extractFigures(input: string): Figure[] {
   take(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{4}|\d{2}))?\b/g, (m) =>
     date(m[0], Number(m[1]), Number(m[2]), m[3]),
   );
+  // "Del 19 al 21 de diciembre" or "19-21 de diciembre": the first day shares
+  // the month of the second. "De 31 a 90 minutos" is not a date.
+  take(
+    new RegExp(
+      `\\b(\\d{1,2})(?= ?(?:-|al|a|to|y|and) ?\\d{1,2}(?: de| of)? (${monthNames})\\b)`,
+      "g",
+    ),
+    (m) => date(m[0], Number(m[1]), monthOf(m[2] ?? "")),
+  );
   take(
     new RegExp(
       `\\b(\\d{1,2})(?:st|nd|rd|th)?(?: de| of)? (${monthNames})\\b(?:(?:,| de| del)? (\\d{4}))?`,
@@ -165,12 +174,6 @@ export function extractFigures(input: string): Figure[] {
     ),
     (m) => date(m[0], Number(m[2]), monthOf(m[1] ?? ""), m[3]),
   );
-  // "del 19 al 21 de diciembre": the first day shares the month of the second.
-  const [ranged] = figures.filter((figure) => figure.kind === "date");
-  if (ranged)
-    take(/\b(?:del?|from) (\d{1,2})(?= (?:al|a|to|y|and) )/g, (m) =>
-      date(m[0], Number(m[1]), ranged.month),
-    );
   take(
     /\b([01]?\d|2[0-3])(?::|h)([0-5]\d)(?::[0-5]\d(?:\.\d+)?)?(?: ?([ap])\.? ?m\b\.?)?/g,
     (m) => {
@@ -201,8 +204,11 @@ export function extractFigures(input: string): Figure[] {
     text: m[0],
     label: m[0].replace("-", "").replace(",", "."),
   }));
-  take(/(€ ?)?(\d+(?:[.,]\d+)*)/g, (m) => {
-    const readings = readingsOf(m[2] ?? "");
+  // A minus sign follows a space or a bracket; between digits it is a range.
+  take(/(€ ?)?((?<=^|[\s([:])-(?=\d))?(\d+(?:[.,]\d+)*)/g, (m) => {
+    const readings = readingsOf(m[3] ?? "").map((reading) =>
+      m[2] ? { ...reading, value: -reading.value } : reading,
+    );
     if (!readings.length) return null;
     const rest = text.slice(m.index + m[0].length);
     const unit = m[1]
