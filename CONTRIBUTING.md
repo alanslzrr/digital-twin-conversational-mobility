@@ -18,7 +18,7 @@ pnpm check
 pnpm audit --audit-level=moderate
 ```
 
-`pnpm check` runs Biome and the dependency-boundary guard, strict TypeScript checks, Vitest tests and application builds. To run the test suite alone, use `pnpm test`. Infrastructure-backed tests are opt-in; see [evaluation](docs/evaluation.md) for setup and limitations. Do not purchase plans, enable cloud deployments, make provider/model calls or run routing benchmarks as part of routine checks.
+`pnpm check` runs Biome and the dependency-boundary guard, strict TypeScript checks, Vitest tests and application builds. To run the test suite alone, use `pnpm test`. Infrastructure-backed tests are opt-in; see [evaluation](docs/evaluation.md) for setup and limitations. Changes to the agent instructions, tool definitions or contracts should also pass `pnpm build:agent` and `pnpm eval:agent --scripted`, which runs the [frozen evaluation](docs/agent-evaluation.md) without calling a model. Do not purchase plans, enable cloud deployments, make provider/model calls or run routing benchmarks as part of routine checks.
 
 ## Pull requests
 
