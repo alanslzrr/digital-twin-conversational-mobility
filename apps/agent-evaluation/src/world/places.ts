@@ -217,7 +217,160 @@ export const places = {
     -3.7192,
     { network: "metro", wheelchair: 1 },
   ),
+  // Namesakes of the places in the questions. Without them, a search in the
+  // wrong network would find nothing, which does not happen in production.
+  metroAtocha: place(
+    "crtm",
+    "5a92e1c7-4f38-4b06-9d71-c8e350ba7f14",
+    "4_16",
+    "ATOCHA",
+    "station",
+    40.4074,
+    -3.6893,
+    { network: "metro", wheelchair: 1 },
+  ),
+  metroChamartin: place(
+    "crtm",
+    "d6037fb8-a15e-4c92-8b4a-12f7e69c0d15",
+    "4_91",
+    "CHAMARTÍN",
+    "station",
+    40.4716,
+    -3.6826,
+    { network: "metro", wheelchair: 1 },
+  ),
+  metroPinarChamartin: place(
+    "crtm",
+    "8c1fb4a6-37d2-4e59-b083-f95a60d2ce16",
+    "4_92",
+    "PINAR DE CHAMARTÍN",
+    "station",
+    40.4801,
+    -3.6668,
+    { network: "metro", wheelchair: 1 },
+  ),
+  lightRailPinarChamartin: place(
+    "crtm",
+    "1e74c0d9-b86f-4a23-95ce-7a03d8f1b617",
+    "10_92",
+    "PINAR DE CHAMARTÍN",
+    "station",
+    40.4803,
+    -3.6671,
+    { network: "light-rail", wheelchair: 1 },
+  ),
+  metroRetiro: place(
+    "crtm",
+    "a90d25e3-6cb7-4f18-82f4-e1b7c4590a18",
+    "4_93",
+    "RETIRO",
+    "station",
+    40.4203,
+    -3.6866,
+    { network: "metro", wheelchair: 0 },
+  ),
+  emtAtocha: place(
+    "emt",
+    "6e38f7b1-0da4-4c65-b92e-53c81fa6d719",
+    "9104",
+    "Atocha - Paseo de la Infanta Isabel",
+    "stop",
+    40.4078,
+    -3.6901,
+    {
+      emtLines: [
+        {
+          lineId: "010",
+          label: "10",
+          direction: "2",
+          headers: "PALOMERAS - CIBELES",
+        },
+        {
+          lineId: "027",
+          label: "27",
+          direction: "1",
+          headers: "EMBAJADORES - PLAZA DE CASTILLA",
+        },
+      ],
+    },
+  ),
+  emtChamartin: place(
+    "emt",
+    "f2b5096d-e847-4d3a-a61c-0c9d7be4381a",
+    "9105",
+    "Estación de Chamartín",
+    "stop",
+    40.471,
+    -3.6835,
+    {
+      emtLines: [
+        {
+          lineId: "005",
+          label: "5",
+          direction: "2",
+          headers: "CHAMARTÍN - PUERTA DEL SOL",
+        },
+      ],
+    },
+  ),
+  emtSol: place(
+    "emt",
+    "37ca84e0-5f19-4b7d-8e02-9ad6f13c5b1b",
+    "9106",
+    "Puerta del Sol - Carretas",
+    "stop",
+    40.416,
+    -3.704,
+    {
+      emtLines: [
+        {
+          lineId: "005",
+          label: "5",
+          direction: "1",
+          headers: "PUERTA DEL SOL - CHAMARTÍN",
+        },
+        {
+          lineId: "150",
+          label: "150",
+          direction: "1",
+          headers: "SOL - VIRGEN DEL CORTIJO",
+        },
+      ],
+    },
+  ),
+  emtRetiro: place(
+    "emt",
+    "b41e6a92-8d70-4f5c-9b36-24e0c7fd891c",
+    "9107",
+    "Retiro - Puerta de Alcalá",
+    "stop",
+    40.4199,
+    -3.6889,
+    {
+      emtLines: [
+        {
+          lineId: "002",
+          label: "2",
+          direction: "1",
+          headers: "MANUEL BECERRA - REINA VICTORIA",
+        },
+      ],
+    },
+  ),
 } satisfies Record<string, Place>;
+
+/**
+ * Places next to each other in different networks. Production instructions
+ * allow any of them as the end of a journey or the centre of a weather query.
+ */
+export const interchanges = {
+  atocha: [places.atocha.id, places.metroAtocha.id, places.emtAtocha.id],
+  chamartin: [
+    places.chamartin.id,
+    places.metroChamartin.id,
+    places.emtChamartin.id,
+  ],
+};
 
 export const allPlaces: Place[] = Object.values(places);
 

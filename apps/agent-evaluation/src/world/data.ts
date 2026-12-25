@@ -49,6 +49,7 @@ export const renfeRoutes = [
 ];
 export const emtRoutes = [
   { id: "002", name: "2" },
+  { id: "005", name: "5" },
   { id: "010", name: "10" },
   { id: "014", name: "14" },
   { id: "027", name: "27" },
@@ -152,6 +153,30 @@ export const emtArrivals: Record<
   ],
   [places.cibelesSouth.externalId]: [
     { line: "27", destination: "EMBAJADORES", seconds: 318, distance: 1540 },
+  ],
+  [places.emtAtocha.externalId]: [
+    { line: "10", destination: "CIBELES", seconds: 222, distance: 1010 },
+    {
+      line: "27",
+      destination: "PLAZA DE CASTILLA",
+      seconds: 474,
+      distance: 2280,
+    },
+  ],
+  [places.emtChamartin.externalId]: [
+    { line: "5", destination: "PUERTA DEL SOL", seconds: 390, distance: 1720 },
+  ],
+  [places.emtSol.externalId]: [
+    { line: "5", destination: "CHAMARTÍN", seconds: 264, distance: 980 },
+    {
+      line: "150",
+      destination: "VIRGEN DEL CORTIJO",
+      seconds: 612,
+      distance: 2460,
+    },
+  ],
+  [places.emtRetiro.externalId]: [
+    { line: "2", destination: "REINA VICTORIA", seconds: 348, distance: 1390 },
   ],
 };
 export const arrivalAt = (
