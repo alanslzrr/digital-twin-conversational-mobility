@@ -236,6 +236,12 @@ const madrid = (value: number) => {
   return { ...part, minutes: part.hour * 60 + part.minute };
 };
 
+/** A GBFS station splits its capacity into bicycles and free docks. */
+const capacityOf = ({ bikes, docks }: Record<string, unknown>) =>
+  typeof bikes === "number" && typeof docks === "number"
+    ? { capacity: bikes + docks }
+    : {};
+
 /** Everything that an answer may quote without inventing it. */
 export class Evidence {
   private readonly numbers: number[] = [];
@@ -329,7 +335,11 @@ export class Evidence {
       for (const item of value) this.addResult(item, key);
       this.addSums(value);
     } else if (value && typeof value === "object") {
-      for (const [name, item] of Object.entries(value))
+      const record = value as Record<string, unknown>;
+      for (const [name, item] of Object.entries({
+        ...record,
+        ...capacityOf(record),
+      }))
         this.addResult(item, name);
     }
     return this;
@@ -339,7 +349,10 @@ export class Evidence {
     const totals = new Map<string, number>();
     for (const item of list)
       if (item && typeof item === "object")
-        for (const [name, value] of Object.entries(item))
+        for (const [name, value] of Object.entries({
+          ...item,
+          ...capacityOf(item as Record<string, unknown>),
+        }))
           if (typeof value === "number")
             totals.set(name, (totals.get(name) ?? 0) + value);
     this.numbers.push(...totals.values());
