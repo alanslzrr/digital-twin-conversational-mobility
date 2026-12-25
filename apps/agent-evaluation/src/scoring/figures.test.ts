@@ -150,6 +150,22 @@ describe("figure fidelity", () => {
     expect(unsupported("Quedan 2 bicis", source)).toEqual(["2"]);
   });
 
+  it("accepts the capacity of a station: its bicycles plus its free docks", () => {
+    const source = evidence().addResult({
+      stations: [
+        { bikes: 11, docks: 13 },
+        { bikes: 3, docks: 21 },
+        { bikes: 0, docks: 27 },
+      ],
+    });
+    expect(unsupported("24 anclajes en total", source)).toEqual([]);
+    expect(unsupported("75 anclajes entre las tres", source)).toEqual([]);
+    expect(unsupported("Capacidad para 32", source)).toEqual(["32"]);
+    // Only for the two parts of one capacity, not for any pair of fields.
+    const other = evidence().addResult({ bikes: 11, freeSpaces: 13 });
+    expect(unsupported("24 plazas", other)).toEqual(["24"]);
+  });
+
   it("uses the question, the clock and the documented limits", () => {
     const source = evidence()
       .addText("¿Cuánto cuestan 3 horas?")
