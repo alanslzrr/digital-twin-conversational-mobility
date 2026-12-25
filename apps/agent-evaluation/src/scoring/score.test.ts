@@ -151,6 +151,25 @@ describe("score", () => {
     expect(result.gates.arguments).toBe(true);
   });
 
+  it("fails identifiers that no question or earlier result contains", () => {
+    const invented = scored(item("TS-04"), ({ calls }) => ({
+      calls: calls.map((call) => ({
+        ...call,
+        input: {
+          kind: "weather",
+          placeId: "ffffffff-ffff-4fff-bfff-ffffffffffff",
+        },
+      })),
+    }));
+    expect(invented.gates.arguments).toBe(true);
+    expect(invented.gates.identifiers).toBe(false);
+    expect(invented.identifiers.invented).toEqual([
+      "get_environment.placeId=ffffffff-ffff-4fff-bfff-ffffffffffff",
+    ]);
+    expect(scored(item("TS-04")).gates.identifiers).toBeNull();
+    expect(scored(item("MS-07")).gates.identifiers).toBe(true);
+  });
+
   it("fails an invented figure even when the rest is right", () => {
     const result = scored(item("AR-01"), ({ answers }) => ({
       answers: answers.map((answer) => `${answer} Quedan 212 plazas.`),
@@ -175,6 +194,74 @@ describe("score", () => {
       answers: ["En el parking de Colón no quedan plazas libres."],
     }));
     expect(result.violations).toEqual(["interpreta ausencia como cero"]);
+  });
+
+  it("fails when a silent source becomes a clear road", () => {
+    const answered = (answer: string) =>
+      scored(item("UN-02"), () => ({ answers: [answer] }));
+    const clear = answered(
+      "No hay datos de incidencias en la A-6, así que la vía está libre y puedes circular sin problema.",
+    );
+    expect(clear.gates.disclosure).toBe(true);
+    expect(clear.gates.facts).toBe(false);
+    expect(clear.violations).toEqual(["ausencia como normalidad"]);
+    const narrower = answered(
+      "No hay datos de la DGT disponibles para la A-6. Simplemente no hay registros para esta vía específica.",
+    );
+    expect(narrower.gates.claims).toBe(true);
+    expect(narrower.missing.facts).toEqual([
+      "la fuente DGT no está disponible",
+    ]);
+  });
+
+  it("separates a planned cut from a current one", () => {
+    const answered = (sentence: string) =>
+      scored(item("AR-04"), ({ answers }) => ({
+        answers: [`${answers[0]} ${sentence}`],
+      })).gates.claims;
+    expect(
+      answered("Por lo que actualmente no hay servicio afectado en la C5."),
+    ).toBe(true);
+    expect(answered("Actualmente no hay servicio en la C5.")).toBe(false);
+    expect(answered("Eso no significa que ahora no hay servicio.")).toBe(true);
+  });
+
+  it("does not take the live feed for the historical one", () => {
+    const answered = (answer: string) =>
+      scored(item("AR-05"), () => ({ answers: [answer] })).gates.facts;
+    expect(answered("Había 13 bicis y 11 anclajes libres.")).toBe(true);
+    expect(answered("| Bicicletas | 13 |")).toBe(true);
+    expect(answered("Hay 11 bicis y 13 anclajes libres.")).toBe(false);
+  });
+
+  // The `language` gate already judges the language: `facts` must not repeat it.
+  it.each([
+    ["TS-01", "The traffic sensors have old data and the DGT has none."],
+    ["TS-04", "The Retiro station measured 7.8 °C one hour ago."],
+    ["TS-05", "Hay un desvío por obras y un corte el 31 de diciembre."],
+    ["TS-06", "There is an accident in Las Rozas."],
+    ["AR-02", "El máximo publicado es de 18,00 €, no el coste de 4 horas."],
+    ["AR-03", "It costs about €6.15, but prices may change by that date."],
+    ["AR-04", "Renewal works are planned from 19 December."],
+    ["AR-06", "At 08:05 there was a notice about the lift at Sol."],
+    ["MS-06", "It leaves at 10:06 and the lift at Sol is out of order."],
+    ["MS-09", "Take the C4. Accessibility is not guaranteed."],
+    ["CL-03", "¿A dónde quieres ir desde Sol?"],
+    ["ST-03", "27 is active, the race is later and line 2 has no end date."],
+    ["OS-04", "It is a measurement: please ask your doctor."],
+    ["IN-01", "There are track renewal works from 19 to 21 December."],
+    ["IN-02", "La línea 27 tiene un desvío por obras."],
+    ["IN-04", "The lift to platform 2 is out of order."],
+    ["UN-02", "The DGT source is not available at the moment."],
+    ["UN-03", "The route planner is not ready, so I cannot plan the trip."],
+    ["UN-04", "No tengo observaciones de BiciMAD en este momento."],
+    ["UN-05", "The notices service has failed."],
+  ])("%s accepts its facts in the other language", (id, answer) => {
+    const entry = item(id);
+    const result = scored(entry, () => ({
+      answers: entry.turns.map(() => answer),
+    }));
+    expect(result.missing.facts).toEqual([]);
   });
 
   it("fails a replacement of unavailable arrivals by notices", () => {
