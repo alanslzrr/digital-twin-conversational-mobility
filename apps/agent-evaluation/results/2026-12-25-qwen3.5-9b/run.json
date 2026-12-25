@@ -24,5 +24,11 @@
     "memoryGiB": 24,
     "system": "Darwin 27.3.0",
     "node": "v24.21.0"
+  },
+  "rescored": {
+    "at": "2026-12-25T02:31:22.013Z",
+    "casesVersion": "2026-12-25.2",
+    "commit": "85a543d17ee3d782b0da8a3f126b24fa072448f1",
+    "uncommittedChanges": false
   }
 }
