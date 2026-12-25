@@ -119,6 +119,7 @@ Open `http://127.0.0.1:3000/evaluation` and sign in. Accounts are created by inv
 ## Development
 
 ```sh
+pnpm install --frozen-lockfile
 pnpm check                    # lint, module boundaries, types, offline tests and builds
 pnpm build:agent              # compile the agent; needs Docker, makes no model calls
 pnpm eval:agent --scripted    # run the evaluation cases with a scripted model

@@ -189,7 +189,7 @@ Los mensajes al modelo se facturan en la cuenta del proveedor configurado.
 
 ## Evaluación del agente
 
-El repositorio incluye una evaluación reproducible de las respuestas del agente: **57 casos** en español e inglés que se ejecutan en el runtime EVE de producción con las herramientas reales y resultados congelados. La puntuación es determinista y comprueba herramientas, argumentos, identificadores, cifras, hechos, negativas, advertencias e idioma. Un caso se supera solo si cumple todas sus condiciones.
+El repositorio incluye una evaluación reproducible de las respuestas del agente: **57 casos** en español e inglés que se ejecutan en el runtime EVE de producción con las definiciones reales de las herramientas y resultados congelados. La puntuación es determinista y comprueba herramientas, argumentos, identificadores, cifras, hechos, negativas, advertencias e idioma. Un caso se supera solo si cumple todas sus condiciones.
 
 Resultados con el modelo local **qwen3.5:9b**, temperatura 0 y dos repeticiones, 25 de diciembre de 2026:
 
@@ -239,6 +239,7 @@ Los datos descargados, grafos, respaldos y credenciales locales viven fuera del 
 ## Desarrollo y comprobaciones
 
 ```sh
+pnpm install --frozen-lockfile
 pnpm check          # lint, fronteras, tipos, pruebas offline y builds Web/Core
 pnpm build:agent    # compila EVE con Docker local; no hace inferencias
 pnpm eval:agent --scripted  # recorre los casos de evaluación con un modelo ficticio
