@@ -29,6 +29,7 @@
 </p>
 
 <p align="center">
+  <a href="https://alansalazar.com/es/projects/mobai/1"><strong>Presentación</strong></a> &nbsp;·&nbsp;
   <a href="docs/README.md"><strong>Documentación</strong></a> &nbsp;·&nbsp;
   <a href="docs/user-guide.md"><strong>Guía de uso</strong></a> &nbsp;·&nbsp;
   <a href="docs/installation.md"><strong>Instalación</strong></a> &nbsp;·&nbsp;

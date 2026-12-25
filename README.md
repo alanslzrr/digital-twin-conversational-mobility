@@ -20,6 +20,8 @@
 
 **Getting around Madrid, explained in one conversation.**
 
+[Project presentation](https://alansalazar.com/projects/mobai/1)
+
 mobai comes from the need to plan a journey without consulting a different service for each part of it. Its main value is one answer that can be trusted: it brings together the information that matters for the journey and states where each piece of data comes from and how recent it is.
 
 The assistant covers routes, departures, service alerts, weather, declared accessibility, bicycles and parking. A language model interprets the request and explains the result. The data and the routes come from 16 server-side tools over official transport sources, and the results carry their source, the time of the data and its freshness.
