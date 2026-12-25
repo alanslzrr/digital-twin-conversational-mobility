@@ -20,6 +20,7 @@ Reglas de edición de documentación, complementarias a [las convenciones del re
 
 ## Dónde colocar cada cosa
 
+- Presentación del repositorio: `README.md` en inglés y `README.es.md` en español. Actualiza ambas a la vez; la wiki enlaza la versión española.
 - Guías y explicación vigente: páginas de la raíz de `docs/`.
 - Contratos, componentes y configuración: `reference/`.
 - Productos de datos y condiciones: `sources/`.

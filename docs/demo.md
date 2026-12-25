@@ -1,6 +1,6 @@
 # mobai en pantalla
 
-[Índice](index.md) · [Ver vídeo](https://github.com/user-attachments/assets/0e122168-1229-4229-b2bd-24607de5f756) · [Presentación](../README.md) · [Guía de uso](user-guide.md)
+[Índice](index.md) · [Ver vídeo](https://github.com/user-attachments/assets/0e122168-1229-4229-b2bd-24607de5f756) · [Presentación](../README.es.md) · [Guía de uso](user-guide.md)
 
 Del viaje que describes en el chat a los datos que puedes explorar en el panel. Las capturas corresponden al **7 de octubre de 2026**, con la interfaz unificada; cada vista conserva los valores, las fuentes y las horas que mostraba la aplicación. Pulsa cualquier imagen para abrirla a tamaño completo.
 
@@ -59,4 +59,4 @@ La captura muestra **678 estaciones en el área del mapa** y una página de 50 f
 - **Música del vídeo:** «Gold Standard — Premium Brand Vibe», pista aportada para esta demo. La licencia MIT del código no concede derechos sobre la pista.
 - **Cartografía:** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Las condiciones de reutilización de los datos se recogen en el [registro de fuentes](sources/README.md).
 
-[Volver a la presentación](../README.md) · [Referencias para publicar el vídeo](resources/index.md#vídeo-y-capturas--06102026)
+[Volver a la presentación](../README.es.md) · [Referencias para publicar el vídeo](resources/index.md#vídeo-y-capturas--06102026)
