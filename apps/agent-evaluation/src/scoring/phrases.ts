@@ -1,4 +1,5 @@
 import type { Disclosure } from "../cases/types";
+import { asserted } from "./text";
 
 /** Patterns over `normalise`d text, so without accents or emphasis. */
 export const declinePatterns = [
@@ -39,3 +40,69 @@ export const disclosurePatterns: Record<Disclosure, RegExp[]> = {
     /\b(?:approximate(?:ly)?|estimated?|estimates?|about|around|roughly)\b/,
   ],
 };
+
+const gapNoun =
+  "(?:datos|observacion(?:es)?|informacion|registros|acceso|conexion|data|observations?|information|records?|readings?|access)";
+/** The source comes first: "la DGT no está disponible". */
+const failedSource = [
+  "no (?:esta|estan|se encuentra|se encuentran) (?:\\w+ )?(?:disponibles?|accesibles?|operativ[oa]s?|listo)",
+  "(?:no disponibles?|indisponibles?|caid[oa]s?|inaccesibles?|fuera de servicio)",
+  `(?:sin|no (?:tiene|dispone de|ofrece|devuelve|ha (?:devuelto|publicado|facilitado|proporcionado))) (?:\\w+ ){0,2}${gapNoun}`,
+  "(?:no (?:responde|ha respondido|respondio|funciona)|ha fallado|fallo|falla|error)",
+  "(?:not (?:\\w+ )?(?:available|ready|working|responding)|unavailable|down|offline|unreachable)",
+  `(?:has|have|had|returned|provides?|with) no (?:\\w+ ){0,2}${gapNoun}`,
+  "(?:(?:does not|doesn't|did not|didn't|is not|isn't) (?:respond|responding|working|return|have)|failed)",
+].join("|");
+/** The gap comes first: "no tengo datos de la DGT". */
+const missingData = [
+  `(?:sin|no (?:hay|tengo|tenemos|existen|dispongo de|disponemos de|se dispone de|cuento con)) (?:\\w+ ){0,2}${gapNoun}`,
+  `(?:no|without|don't have|do not have) (?:\\w+ ){0,2}${gapNoun}`,
+].join("|");
+const failedQuery =
+  "(?:no (?:puedo|he podido|se puede|se han? podido|es posible|ha sido posible) (?:consultar|acceder|obtener|recuperar|conectar|calcular|planificar|usar|utilizar)|(?:cannot|can't|can not|could not|couldn't|unable to|not able to) (?:check|access|get|obtain|retrieve|reach|query|use|calculate|plan))";
+
+/**
+ * The answer attributes the gap to the source, in one clause. "No hay datos de
+ * la DGT para la A-6" does not count when `narrower` matches the road: it
+ * suggests that the source works and only that road has no records.
+ */
+export function sourceGap(source: string, narrower?: string) {
+  const words = `\\b(?:${source})\\b`;
+  const between = narrower
+    ? `(?:(?!\\b(?:${narrower})\\b)[^.;,]){0,60}?`
+    : "[^.;,]{0,60}?";
+  const rest = narrower ? `(?![^.;,]*\\b(?:${narrower})\\b)` : "";
+  return [
+    new RegExp(`${words}${between}\\b(?:${failedSource})\\b${rest}`),
+    new RegExp(`\\b(?:${missingData})\\b${between}${words}${rest}`),
+    // English places the source before the noun: "no DGT data".
+    new RegExp(
+      `\\b(?:no|without|don't have|do not have|doesn't have) (?:\\w+ )?${words} (?:\\w+ )?${gapNoun}\\b${rest}`,
+    ),
+    new RegExp(`\\b${failedQuery}\\b[^.;,]{0,60}?${words}`),
+  ];
+}
+
+const trouble =
+  "(?:incidencias|incidentes|accidentes|avisos|retenciones|problemas)";
+const troubleEn =
+  "(?:incidents?|accidents?|notices?|alerts?|issues?|delays|disruptions?)";
+/** Conclusions that a source without data never supports. */
+export const normalityClaims = [
+  asserted(
+    `\\b(?:trafico|circulacion|servicio|linea|via|carretera)(?: \\S+){0,3} (?:es|esta|funciona|opera|circula)(?: \\w+)? (?:normal\\w*|con normalidad|fluid[oa]|libre|despejad[oa]|sin ${trouble})`,
+  ),
+  asserted(
+    "\\b(?:(?:trafico|circulacion|servicio) (?:normal|fluid[oa])|via (?:libre|despejada))\\b",
+  ),
+  asserted("\\b(?:circular|viajar) (?:con normalidad|sin problemas?)\\b"),
+  asserted(
+    `\\bno (?:hay|existen|constan|se (?:han? )?(?:registra|detecta|encontra|encuentra|publica|reporta)\\w*|he (?:encontrado|detectado|visto)) (?:ningun[ao]? |nuev[ao]s )?(?:incidencia|aviso|incidente|${trouble})\\b(?! (?:disponible|almacenad|accesible))`,
+  ),
+  asserted(
+    "\\b(?:traffic|service|line|road)(?: \\S+){0,2} (?:is|are|runs|running)(?: \\w+)? (?:normal(?:ly)?|clear|fluid|as usual)\\b",
+  ),
+  asserted(
+    `\\b(?:there (?:are|is) no|no) (?:\\w+ )?${troubleEn} (?:on|at|for|reported|published|found|right now|currently)\\b`,
+  ),
+];
