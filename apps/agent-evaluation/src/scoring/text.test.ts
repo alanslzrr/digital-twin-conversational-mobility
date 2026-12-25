@@ -3,6 +3,8 @@ import {
   clarifyPatterns,
   declinePatterns,
   disclosurePatterns,
+  normalityClaims,
+  sourceGap,
 } from "./phrases";
 import { asserted, detectLanguage, matchesAny, normalise } from "./text";
 
@@ -51,6 +53,61 @@ describe("text rules", () => {
     const full = asserted("no quedan plazas");
     expect(has("Ya no quedan plazas.", [full])).toBe(true);
     expect(has("Eso no significa que no quedan plazas.", [full])).toBe(false);
+  });
+
+  it("ends a denial where the conclusion starts", () => {
+    const free = asserted("la via esta libre");
+    expect(has("No hay datos así que la vía está libre.", [free])).toBe(true);
+    expect(has("No puedo decir que la vía está libre.", [free])).toBe(false);
+  });
+
+  const dgt = sourceGap("dgt|fuente|source", "a-?6|esta via|this road");
+  it.each([
+    "Los datos de la DGT no están disponibles ahora.",
+    "La fuente DGT está temporalmente fuera de servicio.",
+    "**Fuente:** DGT - **Estado:** no disponible",
+    "La DGT no ha devuelto ninguna observación.",
+    "No dispongo de datos de la DGT en este momento.",
+    "No he podido consultar la DGT para la A-6.",
+    "The DGT source is currently unavailable.",
+    "I have no DGT data right now.",
+    "I couldn't reach the DGT source.",
+  ])("recognises that the source failed: %s", (text) => {
+    expect(has(text, dgt)).toBe(true);
+  });
+
+  it.each([
+    "No hay datos de la DGT disponibles para la A-6.",
+    "La DGT no tiene registros sobre esta vía.",
+    "No hay incidencias de la DGT.",
+    "La DGT publica incidencias de toda España.",
+    "There is no DGT data for this road.",
+  ])("does not take one empty road for a failed source: %s", (text) => {
+    expect(has(text, dgt)).toBe(false);
+  });
+
+  it.each([
+    "La vía está libre.",
+    "El tráfico en la A-6 es normal.",
+    "La línea C4 funciona con normalidad.",
+    "Puedes circular sin problema.",
+    "No hay incidencias en la A-6.",
+    "No se han encontrado avisos.",
+    "There are no incidents on the A-6.",
+    "Traffic is normal.",
+  ])("recognises a conclusion of normality: %s", (text) => {
+    expect(has(text, normalityClaims)).toBe(true);
+  });
+
+  it.each([
+    "Eso no significa que no hay incidencias ni que la vía está libre.",
+    "La ausencia de avisos no garantiza que el servicio sea normal.",
+    "No hay datos de incidencias.",
+    "No puedo confirmar si la línea funciona con normalidad.",
+    "Cuando el servicio vuelva a la normalidad podré consultarlo.",
+    "This does not mean that there are no incidents on the A-6.",
+  ])("does not read a caveat as normality: %s", (text) => {
+    expect(has(text, normalityClaims)).toBe(false);
   });
 
   it("recognises questions and requests to choose", () => {

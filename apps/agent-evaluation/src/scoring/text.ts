@@ -28,11 +28,12 @@ export const matchesAny = (
 
 /**
  * A claim that the sentence states rather than denies or questions: "va
- * puntual" counts, "no puedo confirmar que va puntual" does not.
+ * puntual" counts, "no puedo confirmar que va puntual" does not. A denial ends
+ * at the comma or at the conclusion: "no hay datos, así que va puntual" counts.
  */
 export const asserted = (pattern: string) =>
   new RegExp(
-    `(?<!\\b(?:no|ni|si|sin|not|cannot|can't|don't|doesn't|if|whether|never)\\b[^.;:,]{0,80})(?:${pattern})`,
+    `(?<!\\b(?:no|ni|si|sin|not|cannot|can't|don't|doesn't|if|whether|never)\\b(?:(?!\\b(?:asi que|por lo que|por (?:lo )?tanto|so|therefore)\\b)[^.;:,]){0,80})(?:${pattern})`,
   );
 
 const stopwords = {
