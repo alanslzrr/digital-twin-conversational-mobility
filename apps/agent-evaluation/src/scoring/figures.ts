@@ -134,10 +134,11 @@ export function extractFigures(input: string): Figure[] {
         }
       : null;
 
+  // "08:59:38-48Z" is a range of seconds: both ends share the minute and zone.
   take(
-    /\b\d{4}-\d{2}-\d{2}t\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:z\b|[+-]\d{2}:\d{2})/g,
+    /\b(\d{4}-\d{2}-\d{2}t\d{2}:\d{2})(?::\d{2}(?:\.\d+)?(?:-\d{2}(?=z\b))?)?(z\b|[+-]\d{2}:\d{2})/g,
     (m) => {
-      const at = Date.parse(m[0].toUpperCase());
+      const at = Date.parse(`${m[1]}${m[2]}`.toUpperCase());
       return Number.isNaN(at)
         ? null
         : { kind: "instant", text: m[0], at: minuteOf(at) };
@@ -253,6 +254,8 @@ export class Evidence {
   private readonly dates = new Set<string>();
   private readonly years = new Set<number>();
   private readonly labels = new Set<string>();
+  /** Whole numbers of one record, to recognise "3/3" as a coverage. */
+  private readonly records: number[][] = [];
   private largestList = 0;
 
   constructor(private readonly now: Date) {
@@ -336,6 +339,7 @@ export class Evidence {
       this.addSums(value);
     } else if (value && typeof value === "object") {
       const record = value as Record<string, unknown>;
+      this.records.push(Object.values(record).filter(Number.isInteger));
       for (const [name, item] of Object.entries({
         ...record,
         ...capacityOf(record),
@@ -357,6 +361,22 @@ export class Evidence {
             totals.set(name, (totals.get(name) ?? 0) + value);
     this.numbers.push(...totals.values());
   }
+  /** Two fields of one record: `{ total: 9, fresh: 9 }` supports "9/9". */
+  private isFraction(text: string) {
+    const [part, whole, rest] = text.split("/").map(Number);
+    return (
+      rest === undefined &&
+      part !== undefined &&
+      whole !== undefined &&
+      part <= whole &&
+      this.records.some(
+        (values) =>
+          values.indexOf(part) >= 0 &&
+          values.lastIndexOf(whole) >= 0 &&
+          values.indexOf(part) !== values.lastIndexOf(whole),
+      )
+    );
+  }
 
   /** The time exists in a result, but in UTC. */
   isUtcTime(figure: Figure) {
@@ -373,8 +393,9 @@ export class Evidence {
       );
     if (figure.kind === "date")
       return (
-        this.dates.has(dateKey(figure.day, figure.month)) &&
-        (figure.year === null || this.years.has(figure.year))
+        (this.dates.has(dateKey(figure.day, figure.month)) &&
+          (figure.year === null || this.years.has(figure.year))) ||
+        this.isFraction(figure.text)
       );
     const { unit } = figure;
     return figure.readings.some(({ value, decimals }) => {

@@ -141,6 +141,36 @@ describe("figure fidelity", () => {
     ]);
   });
 
+  it("keeps the zone of a range of seconds", () => {
+    const source = evidence().addResult([
+      { observedAt: "2026-12-15T08:59:38.000Z" },
+      { observedAt: "2026-12-15T08:59:48.000Z" },
+    ]);
+    expect(unsupported("Visto: 2026-12-15T08:59:38-48Z", source)).toEqual([]);
+    expect(unsupported("Visto: 2026-12-15T07:59:38-48Z", source)).toEqual([
+      "2026-12-15t07:59:38-48z",
+    ]);
+    expect(unsupported("Visto: 2026-12-15T08:59:38-48", source)).toContain(
+      "08:59:38",
+    );
+  });
+
+  it("reads a fraction as two fields of one record or as a date", () => {
+    const source = evidence().addResult([
+      { total: 3, fresh: 3, stale: 0 },
+      { total: 9, fresh: 7 },
+      { id: "11/12", startsAt: "2026-12-20T09:00:00.000Z" },
+    ]);
+    expect(unsupported("Todas al día (3/3)", source)).toEqual([]);
+    expect(unsupported("Al día 7/9", source)).toEqual([]);
+    expect(unsupported("Hasta el 20/12", source)).toEqual([]);
+    // Neither the inverse nor a pair of values of different records.
+    expect(unsupported("Al día 9/7", source)).toEqual(["9/7"]);
+    expect(unsupported("Al día 3/9", source)).toEqual(["3/9"]);
+    expect(unsupported("Al día 9/9", source)).toEqual(["9/9"]);
+    expect(unsupported("El 3/3/2026", source)).toEqual(["3/3/2026"]);
+  });
+
   it("accepts counts of a list but not counts with a measured unit", () => {
     const source = evidence().addResult({
       stations: [{ bikes: 11 }, { bikes: 0 }, { bikes: 4 }],
