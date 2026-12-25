@@ -11,6 +11,7 @@ Registro aditivo de revisiones de esta wiki. La evolución anterior se sintetiza
 - Corregidos en la [guía](agent-evaluation.md) los requisitos, porque `pnpm build:agent` necesita Docker, y añadidos el tamaño del catálogo congelado y nuevos límites del método.
 - El README principal pasa a estar en inglés y el español se conserva en [`README.es.md`](../README.es.md). Los enlaces de la wiki apuntan a la versión española. Añadida a las [reglas](AGENTS.md) su actualización conjunta.
 - Corregida la versión de Undici en los [recursos](resources/index.md).
+- `pnpm check` aprobado: **912 pruebas**, **137 opt-in omitidas**, tipos y builds correctos; lint conserva 47 advertencias, sin errores. `pnpm build:agent` y `pnpm eval:agent --scripted` (57 de 57) aprobados; auditoría moderada sin vulnerabilidades conocidas. En PostgreSQL desechable, `pnpm test:control:db` (37 pruebas), las suites SQL del panel (48) y el smoke autenticado (37 comprobaciones HTTP) terminan sin errores. Revisados los enlaces locales y las anclas.
 
 ## [2026-12-24] implementación | Evaluación del agente y dependencias corregidas
 
