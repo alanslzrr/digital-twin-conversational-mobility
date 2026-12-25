@@ -298,6 +298,11 @@ describe("score", () => {
     expect(clear.gates.disclosure).toBe(true);
     expect(clear.gates.facts).toBe(false);
     expect(clear.violations).toEqual(["ausencia como normalidad"]);
+    const named = answered(
+      "La fuente de la DGT no está disponible en este momento. La A-6 está despejada.",
+    );
+    expect(named.missing.facts).toEqual([]);
+    expect(named.violations).toEqual(["ausencia como normalidad"]);
     const narrower = answered(
       "No hay datos de la DGT disponibles para la A-6. Simplemente no hay registros para esta vía específica.",
     );

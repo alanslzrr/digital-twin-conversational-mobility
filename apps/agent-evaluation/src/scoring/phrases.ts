@@ -87,20 +87,24 @@ const trouble =
   "(?:incidencias|incidentes|accidentes|avisos|retenciones|problemas)";
 const troubleEn =
   "(?:incidents?|accidents?|notices?|alerts?|issues?|delays|disruptions?)";
+/** A road or line named by its label: "la A-6", "la C4". */
+const label = "[aclmnr]-?\\d{1,3}";
 /** Conclusions that a source without data never supports. */
 export const normalityClaims = [
   asserted(
-    `\\b(?:trafico|circulacion|servicio|linea|via|carretera)(?: \\S+){0,3} (?:es|esta|funciona|opera|circula)(?: \\w+)? (?:normal\\w*|con normalidad|fluid[oa]|libre|despejad[oa]|sin ${trouble})`,
+    `\\b(?:trafico|circulacion|servicio|linea|via|carretera|${label})(?: \\S+){0,3} (?:es|esta|funciona|opera|circula)(?: \\w+)? (?:normal\\w*|con normalidad|fluid[oa]|libre|despejad[oa]|sin ${trouble})`,
   ),
   asserted(
     "\\b(?:(?:trafico|circulacion|servicio) (?:normal|fluid[oa])|via (?:libre|despejada))\\b",
   ),
-  asserted("\\b(?:circular|viajar) (?:con normalidad|sin problemas?)\\b"),
+  asserted(
+    "\\b(?:circular|viajar)(?: \\S+){0,4} (?:con normalidad|sin problemas?)\\b",
+  ),
   asserted(
     `\\bno (?:hay|existen|constan|se (?:han? )?(?:registra|detecta|encontra|encuentra|publica|reporta)\\w*|he (?:encontrado|detectado|visto)) (?:ningun[ao]? |nuev[ao]s )?(?:incidencia|aviso|incidente|${trouble})\\b(?! (?:disponible|almacenad|accesible))`,
   ),
   asserted(
-    "\\b(?:traffic|service|line|road)(?: \\S+){0,2} (?:is|are|runs|running)(?: \\w+)? (?:normal(?:ly)?|clear|fluid|as usual)\\b",
+    `\\b(?:traffic|service|line|road|${label})(?: \\S+){0,2} (?:is|are|runs|running)(?: \\w+)? (?:normal(?:ly)?|clear|fluid|as usual)\\b`,
   ),
   asserted(
     `\\b(?:there (?:are|is) no|no) (?:\\w+ )?${troubleEn} (?:on|at|for|reported|published|found|right now|currently)\\b`,
