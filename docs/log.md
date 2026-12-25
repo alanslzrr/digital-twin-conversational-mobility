@@ -4,9 +4,17 @@
 
 Registro aditivo de revisiones de esta wiki. La evolución anterior se sintetiza en su página propia; no se inventan entradas retrospectivas.
 
+## [2026-12-25] revisión | Evaluación del agente repetida y README en dos idiomas
+
+- Revisadas las respuestas de la primera ejecución y corregidos los casos y la puntuación: homónimos de Metro y EMT en los datos congelados, control de identificadores inventados, capacidad de las estaciones BiciMAD, fallos atribuidos a su fuente y patrones en español e inglés. La ventana por defecto pasa a 32.768 tokens.
+- Repetida la evaluación completa con `qwen3.5:9b`: 12 y 14 de 57 casos. El [acta](acceptance/2026-12-25-agent-evaluation.md) sustituye a la anterior e incluye la puntuación previa a las últimas correcciones, 15 y 16, y las mejoras sugeridas. Sin cambios en las instrucciones ni en las herramientas del agente.
+- Corregidos en la [guía](agent-evaluation.md) los requisitos, porque `pnpm build:agent` necesita Docker, y añadidos el tamaño del catálogo congelado y nuevos límites del método.
+- El README principal pasa a estar en inglés y el español se conserva en [`README.es.md`](../README.es.md). Los enlaces de la wiki apuntan a la versión española. Añadida a las [reglas](AGENTS.md) su actualización conjunta.
+- Corregida la versión de Undici en los [recursos](resources/index.md).
+
 ## [2026-12-24] implementación | Evaluación del agente y dependencias corregidas
 
-- Nueva [guía de evaluación](agent-evaluation.md) y [acta de la primera ejecución](acceptance/2026-12-24-agent-evaluation.md): 57 casos, datos congelados, Core de loopback con los schemas reales, paquete EVE de producción y puntuación determinista. Enlazadas desde el índice, el README, el roadmap, la operación local y la referencia del sistema.
+- Nueva [guía de evaluación](agent-evaluation.md) y [acta de la ejecución](acceptance/2026-12-25-agent-evaluation.md): 57 casos, datos congelados, Core de loopback con los schemas reales, paquete EVE de producción y puntuación determinista. Enlazadas desde el índice, el README, el roadmap, la operación local y la referencia del sistema.
 - Resultado con `qwen3.5:9b` en local: 15 de 57 casos en cada una de dos repeticiones. Los modelos alojados no se han evaluado. Los fallos principales son horas UTC sin convertir, respuestas en español a preguntas en inglés y herramientas no utilizadas.
 - CI ejecuta las pruebas de puntuación y `pnpm eval:agent --scripted`; ninguna de las dos llama a un modelo.
 - Actualizados Next.js, Better Auth, SDK MCP, fast-xml-parser, zod, Undici y dependencias transitivas por los avisos de la auditoría; versiones revisadas en la [referencia](reference/system.md), los [recursos](resources/index.md) y las [notas de v0.2.0](releases/v0.2.0.md).
