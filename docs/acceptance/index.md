@@ -6,7 +6,7 @@ Resultados ejecutados y límites de cada entrega.
 
 | Documento | Qué encontrarás |
 | --- | --- |
-| [2026-12-24-agent-evaluation](2026-12-24-agent-evaluation.md) | Primera evaluación del agente con respuestas congeladas y el modelo local qwen3.5:9b: 15 de 57 casos, análisis de fallos y límites. |
+| [2026-12-25-agent-evaluation](2026-12-25-agent-evaluation.md) | Evaluación del agente con respuestas congeladas y el modelo local qwen3.5:9b: 12 y 14 de 57 casos en dos repeticiones, análisis de fallos, límites y mejoras sugeridas. |
 | [2026-10-14-trace-waterfall](2026-10-14-trace-waterfall.md) | Waterfall propio, inspector y paginación; revisión real sin nuevas inferencias y regresión final del plegado con búsqueda vacía. |
 | [2026-10-14-otel-enrichment](2026-10-14-otel-enrichment.md) | OTel nativo con EVE 0.65.0: entrega inicial, activación y pruebas autorizadas; revisión final de correlación sin nuevas inferencias. |
 | [2026-10-03-core-dashboard-mobile-closure](2026-10-03-core-dashboard-mobile-closure.md) | 72 vistas y 52 estados móviles, cabecera/pestañas corregidas; zoom nativo al 200 % verificado el 4 de octubre. |
