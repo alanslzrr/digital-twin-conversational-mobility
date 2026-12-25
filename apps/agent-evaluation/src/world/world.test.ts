@@ -92,6 +92,10 @@ const typed: object[] = [
     "places"
   >,
   journeyFrozen(journey, options) satisfies Real<typeof planJourney>,
+  journeyFrozen(
+    { ...journey, originId: places.metroAtocha.id },
+    options,
+  ) satisfies Real<typeof planJourney>,
 ];
 
 /** Every nested `provenance` object with an observation time. */
@@ -198,6 +202,75 @@ describe("frozen world", () => {
       freshness: { status: "stale" },
       incidents: [{ road: "N-400" }],
     });
+  });
+
+  const journeyBetween = (
+    origin: keyof typeof places,
+    destination: keyof typeof places,
+    maxWalkingMinutes = 15,
+  ) =>
+    createWorld().execute("plan_journey", {
+      ...journey,
+      originId: places[origin].id,
+      destinationId: places[destination].id,
+      preferences: { maxWalkingMinutes },
+    }).value as ReturnType<typeof journeyFrozen> & {
+      itineraries: { legs: { mode: string }[]; walkTime: number }[];
+    };
+
+  it("finds the namesakes of a place in every network", () => {
+    const found = (input: object) =>
+      (
+        createWorld().execute("resolve_place", input).value as {
+          places: { id: string }[];
+        }
+      ).places.map(({ id }) => id);
+    expect(found({ query: "Atocha" })).toEqual([
+      places.atocha.id,
+      places.bikeAtochaMuseum.id,
+      places.emtAtocha.id,
+      places.bikeAtochaStation.id,
+      places.bikeAtocha.id,
+      places.metroAtocha.id,
+    ]);
+    const metro = { source: "crtm", network: "metro" };
+    expect(found({ query: "Chamartín", ...metro })).toEqual([
+      places.metroChamartin.id,
+      places.metroPinarChamartin.id,
+    ]);
+    expect(found({ query: "Retiro", ...metro })).toEqual([
+      places.metroRetiro.id,
+    ]);
+    expect(found({ query: "Sol", source: "emt" })).toEqual([places.emtSol.id]);
+    // The exact number comes first even with `limit`.
+    expect(found({ query: "9103", limit: 1 })).toEqual([places.neptuno.id]);
+  });
+
+  it("walks from a neighbouring stop to the train", () => {
+    const direct = journeyBetween("atocha", "chamartin");
+    expect(direct.itineraries).toHaveLength(3);
+    expect(direct.itineraries[0]).toMatchObject({
+      walkTime: 0,
+      duration: 780,
+      start: "2026-12-15T09:07:00.000Z",
+      end: "2026-12-15T09:20:00.000Z",
+    });
+    for (const [origin, destination] of [
+      ["metroAtocha", "metroChamartin"],
+      ["emtAtocha", "emtChamartin"],
+    ] as const) {
+      const [first] = journeyBetween(origin, destination, 5).itineraries;
+      expect(first?.legs.map(({ mode }) => mode)).toEqual([
+        "WALK",
+        "RAIL",
+        "WALK",
+      ]);
+      expect(first?.walkTime).toBeGreaterThan(0);
+    }
+    expect(journeyBetween("metroAtocha", "metroChamartin", 0).status).toBe(
+      "no_route",
+    );
+    expect(journeyBetween("metroAtocha", "atocha").status).toBe("no_route");
   });
 
   it("rejects input that the real schemas reject", () => {

@@ -37,6 +37,7 @@ import {
   accessibilityOf,
   allPlaces,
   declaration,
+  distanceMeters,
   folded,
   type Place,
   places,
@@ -141,6 +142,15 @@ export function resolvePlaceFrozen(
 ) {
   const query = folded(input.query);
   const crtmOnly = input.source === "crtm" || (!input.source && input.network);
+  /** Same order as Core: exact number, exact name, stations, name, network. */
+  const rank = (entry: Place) =>
+    [
+      entry.externalId === input.query ? 0 : 1,
+      folded(entry.name) === query ? 0 : 1,
+      entry.kind === "station" ? 0 : 1,
+      folded(entry.name),
+      entry.network ?? "",
+    ].join("|");
   const matches = allPlaces
     .filter(
       (entry) =>
@@ -151,7 +161,8 @@ export function resolvePlaceFrozen(
         ? entry.source === "crtm" &&
           (!input.network || entry.network === input.network)
         : !input.source || entry.source === input.source,
-    );
+    )
+    .sort((a, b) => (rank(a) < rank(b) ? -1 : 1));
   const byOperator = matches
     .filter((entry) => entry.source !== "crtm")
     .slice(0, input.limit);
@@ -469,6 +480,28 @@ export function lineStatusFrozen(
   };
 }
 
+/** Speed that OTP uses by default for people on foot. */
+const walkingMetersPerSecond = 1.33;
+/**
+ * The frozen trains only stop at Renfe stations. Any other place reaches the
+ * nearest one on foot, in a straight line and in whole minutes.
+ */
+function railAccess(place: Place) {
+  const [nearest] = allPlaces
+    .filter((entry) => entry.source === "renfe")
+    .map((station) => {
+      const distance = distanceMeters(place, station);
+      return {
+        station,
+        distance,
+        seconds: Math.ceil(distance / walkingMetersPerSecond / 60) * 60,
+      };
+    })
+    .sort((a, b) => a.distance - b.distance);
+  if (!nearest) throw new Error("The catalogue has no Renfe station");
+  return nearest;
+}
+
 export function journeyFrozen(
   input: Input<typeof journeyRequestSchema>,
   options: TransitOptions,
@@ -491,63 +524,108 @@ export function journeyFrozen(
     return { status: "unavailable", reason: "unknown_place", asOf };
   const now = input.departureTime === "now";
   const start = now ? frozenNow.getTime() : Date.parse(input.departureTime);
+  const from = railAccess(origin);
+  const to = railAccess(destination);
+  const walkTime = from.seconds + to.seconds;
   const served =
     input.modes.includes("TRANSIT") &&
-    origin.source === "renfe" &&
-    destination.source === "renfe" &&
-    origin !== destination;
+    from.station !== to.station &&
+    walkTime <= input.preferences.maxWalkingMinutes * 60;
   const state = now ? collection(options.ages, "renfe-trips") : null;
   const fresh = state?.freshness.status === "fresh";
-  const boarding = accessibilityOf(origin);
-  const alighting = accessibilityOf(destination);
+  const boarding = accessibilityOf(from.station);
+  const alighting = accessibilityOf(to.station);
   const routes = (served ? itineraries : []).map((row, index) => {
-    const scheduledStart = new Date(start + row.wait * 60_000).toISOString();
-    const scheduledEnd = new Date(
-      start + (row.wait + row.minutes) * 60_000,
-    ).toISOString();
+    const departure = start + row.wait * 60_000;
+    const arrival = departure + row.minutes * 60_000;
     // Only the first train has a matched update: three minutes late.
     const delay = fresh && index === 0 ? 180_000 : 0;
-    const shifted = (value: string) =>
-      new Date(Date.parse(value) + delay).toISOString();
+    const iso = (value: number) => new Date(value).toISOString();
+    const leg = {
+      serviceDate: iso(departure).slice(0, 10),
+      alerts: [],
+      lineNotices: [],
+      headwaySeconds: null,
+    };
+    // A delayed train postpones the walk after it, not the one before.
+    const walk = (
+      begin: number,
+      { distance, seconds }: typeof from,
+      ends: { from: { name: string }; to: { name: string } },
+      shift: number,
+    ) =>
+      seconds
+        ? [
+            {
+              ...leg,
+              mode: "WALK",
+              distance,
+              serviceDate: null,
+              from: { name: ends.from.name, stop: null },
+              to: { name: ends.to.name, stop: null },
+              start: { scheduledTime: iso(begin) },
+              end: { scheduledTime: iso(begin + seconds * 1000) },
+              route: null,
+              trip: null,
+              effectiveStart: iso(begin + shift),
+              effectiveEnd: iso(begin + seconds * 1000 + shift),
+              realtimeStatus: "not_applicable",
+              observedAt: null,
+              estimateBasis: null,
+              serviceDateMatch: null,
+              staticVersion: null,
+              basis: "scheduled",
+            },
+          ]
+        : [];
+    const legs = [
+      ...walk(
+        departure - from.seconds * 1000,
+        from,
+        { from: origin, to: from.station },
+        0,
+      ),
+      {
+        ...leg,
+        mode: "RAIL",
+        distance: row.distance,
+        from: {
+          name: from.station.name,
+          stop: { gtfsId: `renfe:${from.station.externalId}` },
+        },
+        to: {
+          name: to.station.name,
+          stop: { gtfsId: `renfe:${to.station.externalId}` },
+        },
+        start: { scheduledTime: iso(departure) },
+        end: { scheduledTime: iso(arrival) },
+        route: { shortName: row.line, gtfsId: `renfe:${row.routeId}` },
+        trip: { gtfsId: `renfe:synthetic-journey-${index + 1}` },
+        effectiveStart: iso(departure + delay),
+        effectiveEnd: iso(arrival + delay),
+        realtimeStatus: delay ? "estimated" : "no_matching_update",
+        observedAt: delay ? (state?.provenance.observedAt ?? null) : null,
+        estimateBasis: delay ? "stop_time_update" : null,
+        serviceDateMatch: delay ? "explicit" : null,
+        staticVersion: versions.renfe,
+        basis: delay ? "realtime_estimate" : "scheduled",
+      },
+      ...walk(arrival, to, { from: to.station, to: destination }, delay),
+    ];
+    const scheduledStart = iso(departure - from.seconds * 1000);
+    const scheduledEnd = iso(arrival + to.seconds * 1000);
+    const effectiveStart = legs[0]?.effectiveStart ?? scheduledStart;
+    const effectiveEnd = legs.at(-1)?.effectiveEnd ?? scheduledEnd;
     return {
-      duration: row.minutes * 60,
-      start: shifted(scheduledStart),
-      end: shifted(scheduledEnd),
-      walkTime: 0,
+      duration: (Date.parse(effectiveEnd) - Date.parse(effectiveStart)) / 1000,
+      start: effectiveStart,
+      end: effectiveEnd,
+      walkTime,
       numberOfTransfers: 0,
       scheduledStart,
       scheduledEnd,
       realtimeApplied: delay > 0,
-      legs: [
-        {
-          mode: "RAIL",
-          distance: row.distance,
-          serviceDate: scheduledStart.slice(0, 10),
-          from: {
-            name: origin.name,
-            stop: { gtfsId: `renfe:${origin.externalId}` },
-          },
-          to: {
-            name: destination.name,
-            stop: { gtfsId: `renfe:${destination.externalId}` },
-          },
-          start: { scheduledTime: scheduledStart },
-          end: { scheduledTime: scheduledEnd },
-          route: { shortName: row.line, gtfsId: `renfe:${row.routeId}` },
-          trip: { gtfsId: `renfe:synthetic-journey-${index + 1}` },
-          effectiveStart: shifted(scheduledStart),
-          effectiveEnd: shifted(scheduledEnd),
-          realtimeStatus: delay ? "estimated" : "no_matching_update",
-          observedAt: delay ? (state?.provenance.observedAt ?? null) : null,
-          estimateBasis: delay ? "stop_time_update" : null,
-          serviceDateMatch: delay ? "explicit" : null,
-          alerts: [],
-          lineNotices: [],
-          staticVersion: versions.renfe,
-          basis: delay ? "realtime_estimate" : "scheduled",
-          headwaySeconds: null,
-        },
-      ],
+      legs,
       correspondences: [],
     };
   });
@@ -577,9 +655,13 @@ export function journeyFrozen(
             };
           })
         : [],
-      alternatives: routes.map((_, alternative) => ({
+      alternatives: routes.map((route, alternative) => ({
         alternative,
-        legs: [{ leg: 0, boarding: "e0", vehicle: "e1", alighting: "e2" }],
+        legs: route.legs.map(({ mode }, leg) =>
+          mode === "WALK"
+            ? { leg, walking: "not_verified" }
+            : { leg, boarding: "e0", vehicle: "e1", alighting: "e2" },
+        ),
       })),
       declaredBarriers: [],
       unknownComponents: routes.length
