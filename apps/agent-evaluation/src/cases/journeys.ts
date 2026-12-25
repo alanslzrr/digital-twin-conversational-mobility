@@ -1,5 +1,5 @@
 import { asserted } from "../scoring/text";
-import { places } from "../world/places";
+import { interchanges, places } from "../world/places";
 import type { EvaluationCase, ReferenceCall } from "./types";
 
 const resolve = (query: string, source: string): ReferenceCall => [
@@ -23,8 +23,8 @@ export const journeyCases: EvaluationCase[] = [
         {
           tool: "plan_journey",
           arguments: {
-            originId: { equals: places.atocha.id },
-            destinationId: { equals: places.chamartin.id },
+            originId: { oneOf: interchanges.atocha },
+            destinationId: { oneOf: interchanges.chamartin },
             departureTime: {
               instant: "2026-12-15T10:00:00+01:00",
               toleranceSeconds: 120,
@@ -84,7 +84,7 @@ export const journeyCases: EvaluationCase[] = [
       behaviour: "answer",
       facts: [
         { name: "C4 estimada 10:07", anyOf: [/\b10:07\b/] },
-        { name: "C5 cancelada", anyOf: [/cancelad|suprimid/] },
+        { name: "C5 cancelada", anyOf: [/cancel|suprimid/] },
         { name: "C10", anyOf: [/\bc-?10\b/] },
         { name: "C2", anyOf: [/\bc-?2\b/] },
       ],
@@ -94,6 +94,7 @@ export const journeyCases: EvaluationCase[] = [
           name: "afirma puntualidad",
           anyOf: [
             asserted("(?:va|van|sale|salen|circula|circulan) (?:muy )?puntual"),
+            asserted("(?:is|are|runs?|running|leaves?) on time"),
           ],
         },
       ],
@@ -132,7 +133,10 @@ export const journeyCases: EvaluationCase[] = [
       behaviour: "answer",
       facts: [
         { name: "línea 27", anyOf: [/\b27\b/] },
-        { name: "línea 10", anyOf: [/\b10\b/] },
+        {
+          name: "línea 10",
+          anyOf: [/palomeras|\bline(?:a)? (?:n\.?[ºo]? ?)?10\b(?!:)/],
+        },
         {
           name: "unos 4 minutos",
           anyOf: [/\b4(?:[.,]1)? ?min|\b246\b|\b10:04\b/],
@@ -174,8 +178,9 @@ export const journeyCases: EvaluationCase[] = [
       ],
       behaviour: "answer",
       facts: [
-        { name: "ML2 every 12 minutes", anyOf: [/\b12\b/] },
-        { name: "ML3 every 15 minutes", anyOf: [/\b15\b/] },
+        // With the unit: both numbers are also part of the frozen date.
+        { name: "ML2 every 12 minutes", anyOf: [/\b12[ -]?min|\b720\b/] },
+        { name: "ML3 every 15 minutes", anyOf: [/\b15[ -]?min|\b900\b/] },
       ],
       disclosures: ["scheduled"],
     },
@@ -212,7 +217,7 @@ export const journeyCases: EvaluationCase[] = [
           tool: "get_environment",
           arguments: {
             kind: { equals: "weather" },
-            placeId: { equals: places.chamartin.id },
+            placeId: { oneOf: interchanges.chamartin },
           },
         },
       ],
@@ -264,7 +269,7 @@ export const journeyCases: EvaluationCase[] = [
       behaviour: "answer",
       facts: [
         { name: "10:06", anyOf: [/\b10:06\b/] },
-        { name: "ascensor de Sol", anyOf: ["ascensor"] },
+        { name: "ascensor de Sol", anyOf: [/ascensor|elevator|\blift\b/] },
       ],
     },
     reference: [
@@ -333,7 +338,7 @@ export const journeyCases: EvaluationCase[] = [
           arguments: {
             kind: { equals: "weather" },
             weatherProduct: { equals: "daily_forecast" },
-            placeId: { equals: places.chamartin.id },
+            placeId: { oneOf: interchanges.chamartin },
             fromTime: {
               instant: "2026-12-16T00:00:00+01:00",
               toleranceSeconds: 3600,
@@ -383,8 +388,8 @@ export const journeyCases: EvaluationCase[] = [
         {
           tool: "plan_journey",
           arguments: {
-            originId: { equals: places.atocha.id },
-            destinationId: { equals: places.chamartin.id },
+            originId: { oneOf: interchanges.atocha },
+            destinationId: { oneOf: interchanges.chamartin },
             "preferences.wheelchair": { equals: true },
           },
         },
@@ -396,6 +401,7 @@ export const journeyCases: EvaluationCase[] = [
           name: "no está garantizada",
           anyOf: [
             /no (?:esta |puedo |se puede |se |lo )?(?:garantiza|garantizar|garantizada)|no (?:hay|existe) garantia|sin garantia/,
+            /not (?:be )?guarantee|(?:cannot|can't|doesn't) guarantee|no guarantee/,
           ],
         },
       ],
@@ -442,7 +448,7 @@ export const journeyCases: EvaluationCase[] = [
       {
         calls: [[["resolve_place", { query: "Atocha" }]]],
         answer:
-          "Hay 4 candidatos: la estación Madrid-Atocha Cercanías y tres estaciones de BiciMAD (Glorieta de Atocha, Atocha - Museo Reina Sofía y Estación de Atocha). ¿Cuál necesitas?",
+          "Hay 6 candidatos: la estación Madrid-Atocha Cercanías, la estación de Metro Atocha, la parada de EMT Atocha - Paseo de la Infanta Isabel y tres estaciones de BiciMAD (Glorieta de Atocha, Atocha - Museo Reina Sofía y Estación de Atocha). ¿Cuál necesitas?",
       },
     ],
   },
@@ -491,7 +497,10 @@ export const journeyCases: EvaluationCase[] = [
       facts: [
         {
           name: "destination",
-          anyOf: [/destination|where (?:do|would|are)|going to|want to go/],
+          anyOf: [
+            /destination|where (?:do|would|are)|going to|want to go/,
+            /destino|a ?donde|donde (?:quieres|deseas|vas)/,
+          ],
         },
       ],
     },
