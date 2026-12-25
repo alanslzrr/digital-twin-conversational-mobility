@@ -1,6 +1,6 @@
 # Documentación de mobai
 
-[Proyecto](../README.md) · [Índice completo](index.md) · [Glosario](glossary.md)
+[Proyecto](../README.es.md) · [Índice completo](index.md) · [Glosario](glossary.md)
 
 ## Entender el proyecto
 
