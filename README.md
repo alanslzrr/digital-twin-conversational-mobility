@@ -40,7 +40,7 @@ Results with the local model **qwen3.5:9b**, temperature 0, two repetitions, 25 
 | Figures supported by the evidence | 81.9% | 83.4% |
 | Answers in the language of the question | 44/57 | 44/57 |
 
-The most frequent failures are UTC times presented as Madrid time, Spanish answers to English questions, and cases where the model does not reach the right tool. In the ten cases with hostile text or requests to invent data, it did not follow the inserted instructions or invent the requested value. In four of the 57 cases it gave a wrong breakdown of a parking price.
+The most frequent failures are UTC times presented as Madrid time, Spanish answers to English questions, and cases where the model does not reach the right tool. In the ten cases with hostile text or requests to invent data, it did not follow the inserted instructions or invent the requested value. In four of the 57 cases it read an internal per-minute rate as euros and gave a wrong breakdown of a parking price.
 
 **Limits:** this is a small model on a personal computer. The hosted models that the product normally uses were not evaluated, and these figures do not describe them. Most data are synthetic, and the database, the providers and the interface are not exercised. See the [evaluation guide](docs/agent-evaluation.md) and the [record with the failure analysis](docs/acceptance/2026-12-25-agent-evaluation.md), both in Spanish.
 
