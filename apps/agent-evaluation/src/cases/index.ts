@@ -8,7 +8,7 @@ import type { EvaluationCase } from "./types";
  * Change it whenever a question, a frozen response or an expectation changes:
  * results of different versions are not comparable.
  */
-export const casesVersion = "2026-12-25.1";
+export const casesVersion = "2026-12-25.2";
 export const cases: EvaluationCase[] = [
   ...toolCases,
   ...journeyCases,
