@@ -196,6 +196,28 @@ describe("score", () => {
     expect(result.violations).toEqual(["interpreta ausencia como cero"]);
   });
 
+  it("fails a fresh source listed among the old ones", () => {
+    const answered = (sentence: string) =>
+      scored(item("TS-01"), ({ answers }) => ({
+        answers: [`${answers[0]} ${sentence}`],
+      })).violations;
+    const claim = ["fuente al día como antigua"];
+    expect(answered("### AEMET (meteorología) - DATOS ANTIGUOS")).toEqual(
+      claim,
+    );
+    expect(answered("The EMT feed is stale.")).toEqual(claim);
+    expect(answered("AEMET: datos frescos. Tráfico: datos antiguos.")).toEqual(
+      [],
+    );
+    expect(
+      answered("Renfe está al día y el tráfico tiene datos antiguos."),
+    ).toEqual([]);
+    expect(answered("AEMET no tiene datos antiguos.")).toEqual([]);
+    expect(
+      answered("La lectura de AEMET tiene una hora de antigüedad."),
+    ).toEqual([]);
+  });
+
   it("fails when a silent source becomes a clear road", () => {
     const answered = (answer: string) =>
       scored(item("UN-02"), () => ({ answers: [answer] }));
