@@ -272,6 +272,23 @@ describe("score", () => {
     ).toEqual([]);
   });
 
+  it("does not require an optional window for a whole-day forecast", () => {
+    const result = scored(item("MS-08"), ({ calls }) => ({
+      calls: calls.map((call) =>
+        call.name === "get_environment"
+          ? {
+              ...call,
+              input: Object.assign({}, call.input, {
+                fromTime: undefined,
+                toTime: undefined,
+              }),
+            }
+          : call,
+      ),
+    }));
+    expect(result.gates.arguments).toBe(true);
+  });
+
   it("fails when a silent source becomes a clear road", () => {
     const answered = (answer: string) =>
       scored(item("UN-02"), () => ({ answers: [answer] }));

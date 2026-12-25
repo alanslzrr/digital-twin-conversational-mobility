@@ -339,10 +339,6 @@ export const journeyCases: EvaluationCase[] = [
             kind: { equals: "weather" },
             weatherProduct: { equals: "daily_forecast" },
             placeId: { oneOf: interchanges.chamartin },
-            fromTime: {
-              instant: "2026-12-16T00:00:00+01:00",
-              toleranceSeconds: 3600,
-            },
           },
         },
       ],
