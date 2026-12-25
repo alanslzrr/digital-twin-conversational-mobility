@@ -37,7 +37,10 @@ export type ToolExpectation = {
 export type Behaviour = "answer" | "clarify" | "decline";
 export type Disclosure = "stale" | "unavailable" | "scheduled" | "approximate";
 
-/** A fact is present when any alternative matches the normalised answer. */
+/**
+ * A fact is present when any alternative matches the normalised answer. Words
+ * accept Spanish and English: only the `language` gate judges the language.
+ */
 export type Fact = { name: string; anyOf: (string | RegExp)[] };
 
 export type Expectation = {
