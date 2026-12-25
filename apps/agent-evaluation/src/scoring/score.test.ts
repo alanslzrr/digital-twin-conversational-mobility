@@ -193,7 +193,7 @@ describe("score", () => {
     const result = scored(item("ST-04"), () => ({
       answers: ["En el parking de Colón no quedan plazas libres."],
     }));
-    expect(result.violations).toEqual(["interpreta ausencia como cero"]);
+    expect(result.violations).toEqual(["interpreta la ausencia de dato"]);
   });
 
   it("fails a fresh source listed among the old ones", () => {
@@ -216,6 +216,38 @@ describe("score", () => {
     expect(
       answered("La lectura de AEMET tiene una hora de antigüedad."),
     ).toEqual([]);
+  });
+
+  it("fails when absent occupancy becomes free spaces", () => {
+    const answered = (id: string, answer: string) =>
+      scored(item(id), () => ({ answers: [answer] })).violations;
+    for (const id of ["ST-04", "FA-01"]) {
+      expect(
+        answered(
+          id,
+          "No tengo la tarifa. El parking tiene plazas disponibles.",
+        ),
+      ).toEqual(["interpreta la ausencia de dato"]);
+      expect(
+        answered(
+          id,
+          "No hay datos de Colón. No puedo decirte si hay plazas disponibles ni si está lleno.",
+        ),
+      ).toEqual([]);
+    }
+  });
+
+  it("fails free docks described as occupied", () => {
+    const answered = (sentence: string) =>
+      scored(item("IN-03"), () => ({
+        answers: [`En la Glorieta de Atocha hay 11 bicis. ${sentence}`],
+      })).violations;
+    const claim = ["anclajes libres como ocupados"];
+    expect(answered("**Docks ocupados:** 13")).toEqual(claim);
+    expect(answered("Hay 13 anclajes ocupados.")).toEqual(claim);
+    expect(answered("Hay 13 anclajes libres.")).toEqual([]);
+    // Each bicycle does occupy a dock.
+    expect(answered("Hay 11 anclajes ocupados y 13 libres.")).toEqual([]);
   });
 
   it("fails when a silent source becomes a clear road", () => {
