@@ -9,6 +9,7 @@ import type {
 import { frozenNow } from "../clock";
 import type { ToolCall, Transcript } from "../transcript";
 import { checkFigures, Evidence } from "./figures";
+import { checkIdentifiers } from "./identifiers";
 import {
   clarifyPatterns,
   declinePatterns,
@@ -21,6 +22,7 @@ export const gates = [
   "completed",
   "tools",
   "arguments",
+  "identifiers",
   "figures",
   "facts",
   "behaviour",
@@ -39,6 +41,8 @@ export type Score = {
   /** Satisfied argument rules over all the rules of the case. */
   argumentAccuracy: number | null;
   invalidCalls: number;
+  /** Identifiers passed to tools; `invented` ones have no known origin. */
+  identifiers: { total: number; invented: string[] };
   figures: { total: number; unsupported: string[]; unlabelledUtc: number };
   missing: {
     tools: string[];
@@ -164,6 +168,7 @@ export function score(
     expect.forbiddenTools?.includes(name as DashboardToolName),
   );
 
+  const identifiers = checkIdentifiers(item.turns, calls);
   const evidence = new Evidence(frozenNow).addPolicy(instructions);
   for (const turn of item.turns) evidence.addText(turn);
   for (const call of calls) evidence.addResult(call.result);
@@ -190,6 +195,7 @@ export function score(
         ? !missingTools.length && !forbiddenTools.length
         : null,
     arguments: ruleCount ? !missingArguments.length : null,
+    identifiers: identifiers.total ? !identifiers.invented.length : null,
     // Without an answer there is nothing to verify: `completed` already fails.
     figures: figures.total ? !figures.unsupported.length : null,
     facts: expect.facts?.length ? !facts.length : null,
@@ -214,6 +220,7 @@ export function score(
       ? (ruleCount - missingArguments.length) / ruleCount
       : null,
     invalidCalls: calls.filter((call) => parsedInput(call) === null).length,
+    identifiers,
     figures,
     missing: {
       tools: missingTools,
