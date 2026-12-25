@@ -21,7 +21,7 @@ const usage = `pnpm eval:agent [options]
   --scripted             Stub model that follows the references. No network.
   --model <id>           Model identifier of the endpoint.
   --base-url <url>       Chat Completions base, e.g. http://127.0.0.1:11434/v1
-  --context <tokens>     Context window declared to the runtime (default 16384).
+  --context <tokens>     Context window declared to the runtime (default 32768).
   --max-output <tokens>  Output limit per call (default 2048).
   --param <key=json>     Extra request field; repeatable (temperature=0).
   --pilot                Debugging set. Its results are not an evaluation.
@@ -40,7 +40,7 @@ const { values } = parseArgs({
     scripted: { type: "boolean", default: false },
     model: { type: "string" },
     "base-url": { type: "string" },
-    context: { type: "string", default: "16384" },
+    context: { type: "string", default: "32768" },
     "max-output": { type: "string", default: "2048" },
     param: { type: "string", multiple: true, default: [] },
     pilot: { type: "boolean", default: false },
@@ -213,7 +213,11 @@ async function main() {
       `${JSON.stringify(
         {
           ...meta,
-          rescored: { at: new Date().toISOString(), ...revision() },
+          rescored: {
+            at: new Date().toISOString(),
+            casesVersion,
+            ...revision(),
+          },
         },
         null,
         2,
