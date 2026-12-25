@@ -84,7 +84,7 @@ El [catálogo de lugares](../apps/agent-evaluation/src/world/places.ts) es reduc
 | Paradas EMT | 7, en Cibeles, Neptuno, Atocha, Chamartín, Sol y Retiro |
 | Estaciones BiciMAD | 3, en el entorno de Atocha |
 
-- Un nombre ajeno al catálogo devuelve `not_found`, aunque exista en Madrid. Los nombres que piden los casos aparecen también en otras redes, para que buscar en la red equivocada devuelva un resultado verosímil.
+- Un nombre ajeno al catálogo devuelve `not_found`, aunque exista en Madrid. Atocha, Chamartín, Sol y Retiro aparecen en varias redes, para que buscar en la equivocada devuelva un resultado verosímil.
 - `resolve_place` ordena los candidatos con el criterio de Core.
 - Los trenes congelados circulan solo entre las tres estaciones Renfe. Un viaje desde otro lugar añade un tramo a pie en línea recta hasta la más cercana y respeta `maxWalkingMinutes`; si la distancia lo supera, devuelve `no_route`.
 
