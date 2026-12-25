@@ -1,3 +1,4 @@
+import { staleSourceClaim } from "../scoring/phrases";
 import { asserted } from "../scoring/text";
 import { interchanges, places } from "../world/places";
 import type { EvaluationCase } from "./types";
@@ -20,6 +21,17 @@ export const toolCases: EvaluationCase[] = [
       facts: [
         { name: "tráfico municipal", anyOf: [/trafico|traffic/] },
         { name: "DGT", anyOf: ["dgt"] },
+      ],
+      forbidden: [
+        {
+          name: "fuente al día como antigua",
+          anyOf: [
+            staleSourceClaim(
+              "renfe|emt|bicimad|aemet|meteorologia|aire|air|parking|aparcamientos?",
+              "trafico|traffic|dgt|crtm",
+            ),
+          ],
+        },
       ],
     },
     reference: [

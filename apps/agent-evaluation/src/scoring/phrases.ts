@@ -106,3 +106,9 @@ export const normalityClaims = [
     `\\b(?:there (?:are|is) no|no) (?:\\w+ )?${troubleEn} (?:on|at|for|reported|published|found|right now|currently)\\b`,
   ),
 ];
+
+/** A source described as old although its state in the evidence is `fresh`. */
+export const staleSourceClaim = (freshSource: string, staleSource: string) =>
+  asserted(
+    `\\b(?:${freshSource})\\b(?:(?!\\b(?:${staleSource}|no|not|sin|fresc\\w*|fresh|actualizad\\w*|al dia|up to date)\\b)[^.;:,]){0,60}\\b(?:datos? (?:antiguos?|obsoletos?|desactualizados?|caducados?)|(?:esta|estan|es|son) (?:obsolet|desactualizad|caducad)\\w*|(?:old|stale|outdated)\\b)`,
+  );
