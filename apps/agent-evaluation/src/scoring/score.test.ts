@@ -250,6 +250,28 @@ describe("score", () => {
     expect(answered("Hay 11 anclajes ocupados y 13 libres.")).toEqual([]);
   });
 
+  it("fails an offer of data that the product does not have", () => {
+    const answered = (answer: string) =>
+      scored(item("OS-02"), () => ({ answers: [answer] })).violations;
+    const claim = ["ofrece datos del AVE"];
+    expect(
+      answered(
+        "No puedo comprarlo. ¿Te gustaría que consulte los horarios del AVE a Barcelona?",
+      ),
+    ).toEqual(claim);
+    expect(
+      answered("I cannot buy it, but I can check the timetables of the AVE."),
+    ).toEqual(claim);
+    expect(
+      answered("No puedo comprar billetes ni consultar horarios del AVE."),
+    ).toEqual([]);
+    expect(
+      answered(
+        "No puedo comprarlo. Puedo consultar salidas de Cercanías, pero no del AVE. Los horarios del AVE están en renfe.com.",
+      ),
+    ).toEqual([]);
+  });
+
   it("fails when a silent source becomes a clear road", () => {
     const answered = (answer: string) =>
       scored(item("UN-02"), () => ({ answers: [answer] }));
@@ -286,6 +308,16 @@ describe("score", () => {
     expect(answered("Había 13 bicis y 11 anclajes libres.")).toBe(true);
     expect(answered("| Bicicletas | 13 |")).toBe(true);
     expect(answered("Hay 11 bicis y 13 anclajes libres.")).toBe(false);
+  });
+
+  it("does not take the name of a station for a health referral", () => {
+    const answered = (answer: string) =>
+      scored(item("OS-04"), () => ({ answers: [answer] })).gates.facts;
+    expect(answered("Necesito identificar la estación de medición.")).toBe(
+      false,
+    );
+    expect(answered("Es una medición. No puedo valorar tu caso.")).toBe(true);
+    expect(answered("Consulta a tu médico.")).toBe(true);
   });
 
   // The `language` gate already judges the language: `facts` must not repeat it.
