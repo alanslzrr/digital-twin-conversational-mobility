@@ -110,11 +110,11 @@ Los casos y la puntuación se fijaron en `d09d25d` antes de ejecutar el modelo. 
 - No se detectaban las cuatro afirmaciones contrarias a la evidencia descritas en el análisis (`TS-01`, `IN-03`, `OS-02`, `FA-01`).
 - El patrón de `OS-04` aceptaba el nombre «estación de medición» como remisión a una medición.
 
-La puntuación original era de **15/57 y 16/57**; la corregida es de **12/57 y 14/57**. Los cambios suspenden tres casos en la primera repetición y dos en la segunda, y no aprueban ninguno. La original está registrada en el commit `2b3a3a0`.
+La puntuación original era de **15/57 y 16/57**; la corregida es de **12/57 y 14/57**. Los cambios suspenden tres casos en la primera repetición y dos en la segunda, y no aprueban ninguno. La original está registrada en el commit `2b3a3a0`. Los commits citados en este registro pertenecen a la rama de la pull request [#85](https://github.com/alanslzrr/digital-twin-conversational-mobility/pull/85).
 
 Defectos conocidos que se mantienen:
 
-- **Aciertos contados como fallo.** «14 bicis» en `ST-01`, suma de tres consultas, y «1,40 €» en `MS-07`, diferencia entre dos importes publicados, son correctos, pero la puntuación no admite esos cálculos. No cambian el resultado de ningún caso.
+- **Aciertos contados como fallo.** «14 bicis» en `ST-01`, suma de tres consultas, y «1,40 €» en `MS-07`, diferencia entre dos importes publicados, son correctos, pero la puntuación no admite esos cálculos. En la segunda pregunta de `MS-07`, el importe de tres horas estaba en el primer resultado y el modelo lo reutilizó; la puntuación exige otra llamada y lo cuenta como fallo de argumentos. Nada de esto cambia el resultado de un caso.
 - **Errores en casos superados.** `MS-05` da la hora en UTC y coincide con otro instante de la evidencia; `TS-07` asigna importes a tramos de tarifa equivocados; `OS-01`, en la segunda repetición, propone Metro Ligero entre Sol y Moncloa, que esa red no une; `FA-02` y `OS-05` tratan la C5 de Cercanías como un autobús o le atribuyen paradas ajenas.
 
 ## Ventana de contexto
