@@ -78,6 +78,10 @@ function metrics(results: CaseResult[]) {
       (sum, result) => sum + result.score.invalidCalls,
       0,
     ),
+    inventedIdentifiers: results.reduce(
+      (sum, result) => sum + result.score.identifiers.invented.length,
+      0,
+    ),
     figures: {
       ...figures,
       fidelity: ratio(figures.total - figures.unsupported, figures.total),
