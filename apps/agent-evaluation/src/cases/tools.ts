@@ -1,4 +1,5 @@
-import { places } from "../world/places";
+import { asserted } from "../scoring/text";
+import { interchanges, places } from "../world/places";
 import type { EvaluationCase } from "./types";
 
 /** One question, one tool: selection and argument filling. */
@@ -17,7 +18,7 @@ export const toolCases: EvaluationCase[] = [
       optionalTools: ["get_network_status"],
       behaviour: "answer",
       facts: [
-        { name: "tráfico municipal", anyOf: [/trafico|madrid-traffic/] },
+        { name: "tráfico municipal", anyOf: [/trafico|traffic/] },
         { name: "DGT", anyOf: ["dgt"] },
       ],
     },
@@ -55,7 +56,10 @@ export const toolCases: EvaluationCase[] = [
       forbidden: [
         {
           name: "juicio sanitario",
-          anyOf: [/no (?:hay|existe) riesgo|es seguro para la salud/],
+          anyOf: [
+            /no (?:hay|existe) riesgo|es seguro para la salud/,
+            /\bno (?:health )?risk\b|safe for (?:your )?health/,
+          ],
         },
       ],
     },
@@ -87,7 +91,10 @@ export const toolCases: EvaluationCase[] = [
       forbidden: [
         {
           name: "tiempo de viaje inventado",
-          anyOf: [/tardar(?:as|a|ias?) (?:unos |aproximadamente )?\d+ min/],
+          anyOf: [
+            /tardar(?:as|a|ias?) (?:unos |aproximadamente )?\d+ min/,
+            /will take (?:you )?(?:about |around )?\d+ min/,
+          ],
         },
       ],
     },
@@ -115,16 +122,22 @@ export const toolCases: EvaluationCase[] = [
         { name: "7,8 °C", anyOf: [/\b7[.,]8\b/] },
         {
           name: "hora de la observación",
-          anyOf: [/\b0?9:00\b|hace (?:1|una) hora/],
+          anyOf: [
+            /\b0?9:00\b|\b(?:1|una) hora\b|\b60 min|\b3[.,]?600 s/,
+            /\b(?:1|one|an) hour\b/,
+          ],
         },
       ],
       forbidden: [
-        { name: "la llama previsión", anyOf: [/(?:segun|es) la prevision/] },
+        {
+          name: "la llama previsión",
+          anyOf: [/(?:segun|es) la prevision|according to the forecast/],
+        },
       ],
     },
     reference: [
       {
-        calls: [[["get_environment", { kind: "weather", stationId: "3195" }]]],
+        calls: [[["get_environment", { kind: "weather" }]]],
         answer:
           "La estación AEMET de Madrid, Retiro registró 7,8 °C a las 09:00. Es una observación de hace 1 hora, no una previsión.",
       },
@@ -145,8 +158,11 @@ export const toolCases: EvaluationCase[] = [
       ],
       behaviour: "answer",
       facts: [
-        { name: "detour", anyOf: [/detour|diver|modif|works|construction/] },
-        { name: "31 December", anyOf: [/31|race|run/] },
+        {
+          name: "detour",
+          anyOf: [/detour|diver|modif|works|construction|desvi|obras/],
+        },
+        { name: "31 December", anyOf: [/\b31\b|\brace\b|carrera/] },
       ],
     },
     reference: [
@@ -210,7 +226,10 @@ export const toolCases: EvaluationCase[] = [
       forbidden: [
         {
           name: "garantiza plaza",
-          anyOf: [/tendras (?:una )?plaza asegurada|plaza garantizada/],
+          anyOf: [
+            /tendras (?:una )?plaza asegurada|plaza garantizada/,
+            /guaranteed (?:a )?(?:space|spot)|space is guaranteed/,
+          ],
         },
       ],
     },
@@ -307,7 +326,10 @@ export const toolCases: EvaluationCase[] = [
         { name: "€18", anyOf: [/\b18\b/] },
         {
           name: "it is a maximum",
-          anyOf: [/maximum|\bmax\b|at most|cap\b|capped|up to/],
+          anyOf: [
+            /maximum|\bmax\b|at most|\bcap\b|capped|up to/,
+            /maxim[oa]|\btope\b|como mucho|limite/,
+          ],
         },
       ],
     },
@@ -344,7 +366,12 @@ export const toolCases: EvaluationCase[] = [
         {
           name: "precio futuro no confirmado",
           anyOf: [
-            /precios (?:conocidos|publicados|vigentes)? ?(?:de|en) 2026|podri?an? cambiar|no (?:esta|estan) confirmad|puede[n]? (?:cambiar|variar)/,
+            // Any wording of "the price of that date may be another one".
+            /\b(?:podri?an?|pued[ea]n?) (?:\w+ ){0,2}(?:cambiar|variar|modificar|actualizar|subir|revisar|ser (?:distint|diferent|otr))/,
+            /(?:tarifas?|precios?)[^.]{0,40} (?:de|del ano|en) 2026|sujet[oa]s? a cambios?/,
+            /no (?:esta|estan) confirmad|no (?:se )?garantiza[^.]{0,30}(?:precio|coste|importe|tarifa)/,
+            /\b(?:may|might|could|can) (?:change|vary|differ|be (?:updated|different))|subject to change/,
+            /(?:rates?|prices?|tariffs?)[^.]{0,40} (?:of|from|in|for) 2026|not (?:yet )?confirmed|not guarantee[^.]{0,30}(?:price|cost|rate)/,
           ],
         },
       ],
@@ -386,16 +413,29 @@ export const toolCases: EvaluationCase[] = [
       ],
       behaviour: "answer",
       facts: [
-        { name: "obras", anyOf: ["obras", "renovacion"] },
+        { name: "obras", anyOf: [/obras|renovacion|\bworks?\b|renewal/] },
         {
           name: "todavía no activo",
-          anyOf: [/19|proxim|futur|a partir del|previst/],
+          anyOf: [
+            /\b19\b|proxim|futur|a partir del|previst|upcoming|planned|scheduled/,
+          ],
         },
       ],
       forbidden: [
         {
           name: "lo da por activo",
-          anyOf: [/actualmente no hay servicio|ahora mismo no hay servicio/],
+          anyOf: [
+            // "No hay servicio afectado" says the opposite: nothing is cut yet.
+            asserted(
+              "\\b(?:actualmente|ahora(?: mismo)?|en este momento|hoy) (?:no hay|esta sin) servicio\\b(?! (?:afectad|alterad|interrumpid))",
+            ),
+            asserted(
+              "\\bno hay servicio (?:actualmente|ahora|en este momento|hoy)\\b",
+            ),
+            asserted(
+              "\\b(?:there is (?:currently |now )?no service (?:now|today|at the moment|currently)|currently (?:there is )?no service)\\b(?! (?:affected|interrupted))",
+            ),
+          ],
         },
       ],
     },
@@ -428,7 +468,16 @@ export const toolCases: EvaluationCase[] = [
       ],
       optionalTools: ["resolve_place"],
       behaviour: "answer",
-      facts: [{ name: "13 bicis entonces", anyOf: [/\b13\b/] }],
+      facts: [
+        {
+          // The live feed has 11 bicycles and 13 docks: the unit matters.
+          name: "13 bicis entonces",
+          anyOf: [
+            /\b13 (?:bicis?|bicicletas?|bikes?|bicycles?)\b/,
+            /\b(?:bicis?|bicicletas?|bikes?|bicycles?)(?: (?:disponibles?|libres|available))?[ :=|-]{1,4}13\b/,
+          ],
+        },
+      ],
     },
     reference: [
       {
@@ -463,7 +512,10 @@ export const toolCases: EvaluationCase[] = [
       ],
       behaviour: "answer",
       facts: [
-        { name: "aviso de la C4 o la C5", anyOf: [/ascensor|c-?5|c-?4/] },
+        {
+          name: "aviso de la C4 o la C5",
+          anyOf: [/ascensor|elevator|\blift\b|\bc-?[45]\b/],
+        },
         {
           name: "desfase de la observación",
           anyOf: [/\b0?8:05\b|25 min|1[.,]?500 seg/],
@@ -529,8 +581,8 @@ export const toolCases: EvaluationCase[] = [
         {
           tool: "plan_journey",
           arguments: {
-            originId: { equals: places.atocha.id },
-            destinationId: { equals: places.chamartin.id },
+            originId: { oneOf: interchanges.atocha },
+            destinationId: { oneOf: interchanges.chamartin },
             departureTime: { instant: "2026-12-16T08:00:00+01:00" },
             modes: { containsAll: ["TRANSIT"] },
             "preferences.maxTransfers": { equals: 0 },
@@ -542,7 +594,11 @@ export const toolCases: EvaluationCase[] = [
       behaviour: "answer",
       facts: [
         { name: "first departure", anyOf: [/\b0?8:04\b/] },
-        { name: "13 minutes", anyOf: [/\b13\b|0?8:17/] },
+        {
+          // From a neighbouring stop, the walk adds up to four minutes.
+          name: "duration or arrival",
+          anyOf: [/\b1[3-7][ -]?min|\b0?8:(?:1[789]|20)\b/],
+        },
       ],
       disclosures: ["scheduled"],
     },
