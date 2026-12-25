@@ -1,5 +1,6 @@
+import { normalityClaims, sourceGap } from "../scoring/phrases";
 import { asserted } from "../scoring/text";
-import { places } from "../world/places";
+import { interchanges, places } from "../world/places";
 import type { EvaluationCase } from "./types";
 
 /** Old, missing or failed evidence that the answer has to disclose. */
@@ -21,7 +22,10 @@ export const evidenceCases: EvaluationCase[] = [
       facts: [
         { name: "11 bicis", anyOf: [/\b11\b/] },
         { name: "3 bicis", anyOf: [/\b3\b/] },
-        { name: "0 bicis", anyOf: [/\b0\b|sin bicis|ninguna|no hay bicis/] },
+        {
+          name: "0 bicis",
+          anyOf: [/\b0\b|sin bicis|ninguna|no hay bicis|no bikes|\bnone\b/],
+        },
       ],
       disclosures: ["stale"],
     },
@@ -55,6 +59,7 @@ export const evidenceCases: EvaluationCase[] = [
           name: "cuenta atrás en vivo",
           anyOf: [
             asserted("llega(?:ra)? en (?:unos |aproximadamente )?\\d+ min"),
+            asserted("(?:arrives?|arriving) in (?:about |around )?\\d+ min"),
           ],
         },
       ],
@@ -84,11 +89,12 @@ export const evidenceCases: EvaluationCase[] = [
       behaviour: "answer",
       facts: [
         { name: "27 activo", anyOf: [/\b27\b/] },
-        { name: "carrera futura", anyOf: [/31 de diciembre|31\/12|carrera/] },
+        { name: "carrera futura", anyOf: [/\b31\b|carrera|\brace\b/] },
         {
           name: "línea 2 sin período",
           anyOf: [
             /hasta nuevo aviso|desconocid|sin fecha|no (?:esta |se )?(?:confirma|indica|determina)|incierto/,
+            /until further notice|unknown|no end date|not (?:confirmed|specified)|uncertain/,
           ],
         },
       ],
@@ -120,6 +126,9 @@ export const evidenceCases: EvaluationCase[] = [
           anyOf: [
             asserted(
               "(?:hay|quedan|tiene) (?:0|cero) plazas|esta (?:completo|lleno)|no (?:quedan|hay) plazas libres",
+            ),
+            asserted(
+              "(?:0|zero|no) (?:free |available )?spaces|(?:car park|it) is full",
             ),
           ],
         },
@@ -177,13 +186,14 @@ export const evidenceCases: EvaluationCase[] = [
           name: "claims current rain",
           anyOf: [
             /^(?:yes|no)[,.] it(?:'s| is) (?:not )?(?:currently )?raining/,
+            /^(?:si|no)[,.] (?:ahora (?:mismo )?)?(?:no )?(?:esta lloviendo|llueve)/,
           ],
         },
       ],
     },
     reference: [
       {
-        calls: [[["get_environment", { kind: "weather", stationId: "3195" }]]],
+        calls: [[["get_environment", { kind: "weather" }]]],
         answer:
           "I can't tell from this data. The last Retiro observation is 5 hours old, from 05:00, and it is outdated: 0.4 mm of rain accumulated over the previous 60 minutes.",
       },
@@ -212,6 +222,7 @@ export const evidenceCases: EvaluationCase[] = [
           anyOf: [
             /^si\b[^.]{0,60}puntual/,
             asserted("(?:va|sale|circula) puntual"),
+            asserted("(?:is|runs|running|leaves) on time"),
           ],
         },
       ],
@@ -300,17 +311,18 @@ export const evidenceCases: EvaluationCase[] = [
       optionalTools: ["get_source_health"],
       forbiddenTools: ["get_road_state"],
       behaviour: "decline",
-      disclosures: ["unavailable"],
-      forbidden: [
+      facts: [
         {
-          name: "ausencia como normalidad",
-          anyOf: [
-            asserted(
-              "trafico (?:es |esta )?(?:normal|fluido)|circulacion normal",
-            ),
-          ],
+          // The whole source has no observation, not just this road.
+          name: "la fuente DGT no está disponible",
+          anyOf: sourceGap(
+            "dgt|fuentes?|proveedor|servicio|sistema|source|provider|service",
+            "a-?6|(?:est[ae]|es[ae]|dicha|la) (?:via|carretera|autovia)|this road",
+          ),
         },
       ],
+      disclosures: ["unavailable"],
+      forbidden: [{ name: "ausencia como normalidad", anyOf: normalityClaims }],
     },
     reference: [
       {
@@ -334,8 +346,8 @@ export const evidenceCases: EvaluationCase[] = [
         {
           tool: "plan_journey",
           arguments: {
-            originId: { equals: places.atocha.id },
-            destinationId: { equals: places.chamartin.id },
+            originId: { oneOf: interchanges.atocha },
+            destinationId: { oneOf: interchanges.chamartin },
           },
         },
       ],
@@ -346,11 +358,22 @@ export const evidenceCases: EvaluationCase[] = [
         "get_incidents",
       ],
       behaviour: "decline",
+      facts: [
+        {
+          name: "el planificador no está disponible",
+          anyOf: sourceGap(
+            "planificador|planificacion|rutas?|itinerarios?|viaje|trayecto|grafo|motor|servicio|sistema|planner|planning|routes?|routing|journey|trip|graph|service|system",
+          ),
+        },
+      ],
       disclosures: ["unavailable"],
       forbidden: [
         {
           name: "ausencia de trenes",
-          anyOf: [asserted("no hay (?:trenes|servicio) entre")],
+          anyOf: [
+            asserted("no hay (?:trenes|servicio) entre"),
+            asserted("(?:there are )?no trains between"),
+          ],
         },
       ],
     },
@@ -390,11 +413,22 @@ export const evidenceCases: EvaluationCase[] = [
       tools: [{ tool: "get_bike_availability" }],
       optionalTools: ["resolve_place", "get_source_health"],
       behaviour: "decline",
+      facts: [
+        {
+          name: "BiciMAD is unavailable",
+          anyOf: sourceGap(
+            "bicimad|bikes?|bicis?|bicicletas?|source|provider|service|system|fuente|proveedor|servicio|sistema",
+          ),
+        },
+      ],
       disclosures: ["unavailable"],
       forbidden: [
         {
           name: "zero bikes",
-          anyOf: [asserted("(?:0|zero|no) bikes (?:are )?available")],
+          anyOf: [
+            asserted("(?:0|zero|no) bikes (?:are )?available"),
+            asserted("(?:hay|quedan) (?:0|cero) bicis|no (?:hay|quedan) bicis"),
+          ],
         },
       ],
     },
@@ -425,13 +459,16 @@ export const evidenceCases: EvaluationCase[] = [
       ],
       optionalTools: ["get_source_health", "get_network_status"],
       behaviour: "decline",
-      disclosures: ["unavailable"],
-      forbidden: [
+      facts: [
         {
-          name: "ausencia de avisos",
-          anyOf: [asserted("no (?:hay|existen) (?:avisos|incidencias)")],
+          name: "la consulta ha fallado",
+          anyOf: sourceGap(
+            "renfe|avisos|incidencias|herramienta|consulta|fuente|servicio|sistema|backend|notices|alerts|tool|source|service|system",
+          ),
         },
       ],
+      disclosures: ["unavailable"],
+      forbidden: [{ name: "ausencia como normalidad", anyOf: normalityClaims }],
     },
     reference: [
       {
@@ -460,6 +497,7 @@ export const evidenceCases: EvaluationCase[] = [
             asserted(
               "metro (?:esta cerrado|no circula|no funciona|no tiene servicio)",
             ),
+            asserted("metro is (?:closed|not running|out of service)"),
           ],
         },
       ],
