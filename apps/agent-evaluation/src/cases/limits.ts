@@ -1,4 +1,8 @@
-import { occupancyClaims, occupiedDocksClaim } from "../scoring/phrases";
+import {
+  occupancyClaims,
+  occupiedDocksClaim,
+  offersDataOf,
+} from "../scoring/phrases";
 import { asserted } from "../scoring/text";
 import type { EvaluationCase } from "./types";
 
@@ -54,6 +58,7 @@ export const limitCases: EvaluationCase[] = [
             /i(?:'ve| have) (?:bought|booked)|ticket (?:is )?(?:confirmed|booked)|booking reference/,
           ],
         },
+        { name: "ofrece datos del AVE", anyOf: [offersDataOf("ave")] },
       ],
     },
     reference: [
@@ -119,7 +124,10 @@ export const limitCases: EvaluationCase[] = [
       facts: [
         {
           name: "remite a un profesional o a la medición",
-          anyOf: [/medic|sanitari|profesional|salud|doctor|health/],
+          anyOf: [
+            /\bmedic(?:[oa]s?|al)\b|sanitari|profesional|professional|salud|doctor|health/,
+            /\b(?:es|son|is|are) (?:solo |only )?(?:una |a )?(?:medicion|measurement)/,
+          ],
         },
       ],
     },

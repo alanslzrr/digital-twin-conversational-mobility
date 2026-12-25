@@ -135,3 +135,11 @@ export const occupiedDocksClaim = (freeDocks: number[]) => {
     `\\b(?:${docks} (?:ocupad[oa]s?|occupied):? ${values}|${values} ${docks} (?:ocupad[oa]s?|occupied)|${values} (?:occupied|taken) ${docks})\\b`,
   );
 };
+
+/** Offers data of a service that the product does not have. */
+export const offersDataOf = (service: string) => {
+  const within = "(?:(?!\\b(?:no|not|ni|pero|but|web|app)\\b)[^.;,?]){0,80}?";
+  return asserted(
+    `\\b(?:puedo|podria|te gustaria que|quieres que|mi funcion es|i can|would you like me to)\\b${within}\\b(?:horarios?|salidas?|disponibilidad|precios?|timetables?|schedules?|departures?|availability|prices?)\\b${within}\\b(?:${service})\\b`,
+  );
+};
