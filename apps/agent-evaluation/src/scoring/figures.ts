@@ -339,7 +339,12 @@ export class Evidence {
       this.addSums(value);
     } else if (value && typeof value === "object") {
       const record = value as Record<string, unknown>;
-      this.records.push(Object.values(record).filter(Number.isInteger));
+      this.records.push(
+        Object.values(record).filter(
+          (item): item is number =>
+            typeof item === "number" && Number.isInteger(item),
+        ),
+      );
       for (const [name, item] of Object.entries({
         ...record,
         ...capacityOf(record),
