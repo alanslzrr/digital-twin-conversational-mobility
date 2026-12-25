@@ -6,6 +6,8 @@ export type ToolCall = {
   name: string;
   input: unknown;
   turn: number;
+  /** Calls of the same step are parallel: none sees the results of the others. */
+  step: number;
   /** Parsed JSON of the tool result, or its raw text when it is not JSON. */
   result: unknown;
   failed: boolean;
@@ -45,10 +47,16 @@ export function transcriptOf(events: EveEvent[], turns: number): Transcript {
   const searches: string[] = [];
   const answers: (string | null)[] = Array.from({ length: turns }, () => null);
   let turn = -1;
+  let step = -1;
+  let current = "";
   let error: string | null = null;
   for (const { type, data = {} } of events) {
     if (type === "turn.started") turn++;
-    else if (type === "actions.requested")
+    else if (type === "actions.requested") {
+      // Parallel calls may arrive in several events of the same model step.
+      const position = `${turn}:${data.stepIndex}`;
+      if (position !== current) step++;
+      current = position;
       for (const action of data.actions as Action[]) {
         const name = action.toolName ?? "";
         if (name.startsWith(prefix))
@@ -56,6 +64,7 @@ export function transcriptOf(events: EveEvent[], turns: number): Transcript {
             name: name.slice(prefix.length),
             input: action.input,
             turn,
+            step,
             result: null,
             failed: true,
           });
@@ -66,7 +75,7 @@ export function transcriptOf(events: EveEvent[], turns: number): Transcript {
             ),
           );
       }
-    else if (type === "action.result") {
+    } else if (type === "action.result") {
       const result = data.result as {
         callId: string;
         output?: unknown;
