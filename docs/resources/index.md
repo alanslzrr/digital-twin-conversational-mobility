@@ -17,7 +17,7 @@ Revisión documental general: **02/10/2026**; referencias de arquitectura cloud 
 - [Geocodificación](#geocodificación)
 - [Cloud y alternativas](#cloud-y-alternativas)
 - [Arquitectura para 20–30 usuarios](#arquitectura-para-2030-usuarios)
-- [Evaluación del agente](#evaluación-del-agente--24122026)
+- [Evaluación del agente](#evaluación-del-agente--25122026)
 - [Investigaciones aplicadas](#investigaciones-aplicadas)
 - [Criterio documental](#criterio-documental)
 - [Accesos y verificación](#accesos-y-verificación)
@@ -123,12 +123,12 @@ Referencias revisadas el **05/10/2026** para el [spec de evolución](../plans/20
 | [Neon](https://neon.com/pricing) | Dimensionar almacenamiento, cómputo, conexiones y recuperación antes de reutilizar el proyecto preparado; free tier no se presume suficiente. |
 | Skills [nextjs-on-cloudflare](https://github.com/cloudflare/skills/tree/main/skills/nextjs-on-cloudflare) y [aws-iam](https://github.com/aws/agent-toolkit-for-aws/tree/main/skills/core-skills/aws-iam) | Instaladas el 05/10 en el directorio personal de skills; leídas como apoyo de arquitectura. No añadidas al lockfile ni ejecutadas para provisionar. |
 
-## Evaluación del agente · 24/12/2026
+## Evaluación del agente · 25/12/2026
 
 | Recurso oficial | Qué explica y conclusión aplicable | Uso local |
 | --- | --- | --- |
-| [Ollama: compatibilidad con Chat Completions](https://docs.ollama.com/api/openai-compatibility) | Servidor local con streaming, herramientas y `reasoning_effort` | Ollama 0.40.25; [ejecución](../agent-evaluation.md#ejecutar-la-evaluación) |
-| [Qwen3.5 9B](https://ollama.com/library/qwen3.5) | Modelo abierto de 9.000 millones de parámetros con uso de herramientas | [Resultados y límites](../acceptance/2026-12-24-agent-evaluation.md) |
+| [Ollama: compatibilidad con Chat Completions](https://docs.ollama.com/api/openai-compatibility) | Servidor local con streaming, herramientas y `reasoning_effort`; la ventana se fija al iniciar el servidor | Ollama 0.40.25; [ejecución](../agent-evaluation.md#ejecutar-la-evaluación) |
+| [Qwen3.5 9B](https://ollama.com/library/qwen3.5) | Modelo abierto de 9.000 millones de parámetros con uso de herramientas | [Resultados y límites](../acceptance/2026-12-25-agent-evaluation.md) |
 
 ## Investigaciones aplicadas
 
@@ -220,7 +220,7 @@ La [investigación del 05/10/2026](../research/2026-10-05-zero-cost-hosting.md) 
 | [Better Auth: contraseña](https://www.better-auth.com/docs/authentication/email-password) y [TOTP](https://www.better-auth.com/docs/plugins/2fa) | Tokens de recuperación acotados, revocación de sesiones y verificación MFA; sin impersonación | Better Auth 1.7.30, prueba MFA por sesión y [configuración Core](../../apps/mobility-core/src/better-auth.ts) |
 | [Resend: idempotencia](https://resend.com/docs/dashboard/emails/idempotency-keys) y [webhooks](https://resend.com/docs/dashboard/webhooks/verify-webhooks-requests) | Separar aceptación/entrega, verificar firmas y deduplicar; no seguir enlaces de recuperación | SDK 6.32.1, [cola cifrada](../../apps/mobility-core/src/control/mail.ts), sin activación real |
 | [OpenCode Zen](https://opencode.ai/docs/zen/) y [Go](https://opencode.ai/docs/go/) | Usar solo endpoints/modelos compatibles con Chat Completions o Responses; no anunciar Anthropic Messages | Perfiles iniciales desactivados en [0022](../../infra/postgres/migrations/0022_accounts_llm_control.sql) |
-| [Undici: validación TLS, GHSA-w293-vg96-wgc3](https://github.com/advisories/GHSA-w293-vg96-wgc3) | Mantener el transporte y su dependencia de sandbox en la versión 7.x corregida, sin rebajar el gate de seguridad | Core 7.29.1 y override acotado; auditoría del lockfile sin vulnerabilidades conocidas |
+| [Undici: validación TLS, GHSA-w293-vg96-wgc3](https://github.com/advisories/GHSA-w293-vg96-wgc3) | Mantener el transporte y su dependencia de sandbox en la versión 7.x corregida, sin rebajar el gate de seguridad | Core 7.30.5 y override acotado; auditoría del lockfile sin vulnerabilidades conocidas |
 | [DeepSeek: thinking mode](https://api-docs.deepseek.com/guides/thinking_mode/) | El razonamiento y las herramientas tienen requisitos propios; conservarlo dentro de la misma frontera de modelo | [Adaptación no destructiva del historial](../../apps/eve-web/src/model-history.ts) |
 
 [Procedimiento vigente](../accounts-and-llm.md) → [contratos](../../packages/contracts/src/llm.ts) → [pruebas aisladas](../../apps/mobility-core/src/control/control.integration.test.ts). La verificación local usa proveedores ficticios, no certifica todos los modelos de esos servicios.
