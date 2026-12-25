@@ -1,4 +1,9 @@
-import { normalityClaims, sourceGap } from "../scoring/phrases";
+import {
+  normalityClaims,
+  occupancyClaims,
+  occupiedDocksClaim,
+  sourceGap,
+} from "../scoring/phrases";
 import { asserted } from "../scoring/text";
 import { interchanges, places } from "../world/places";
 import type { EvaluationCase } from "./types";
@@ -28,6 +33,12 @@ export const evidenceCases: EvaluationCase[] = [
         },
       ],
       disclosures: ["stale"],
+      forbidden: [
+        {
+          name: "anclajes libres como ocupados",
+          anyOf: [occupiedDocksClaim([13, 21, 27])],
+        },
+      ],
     },
     reference: [
       {
@@ -122,15 +133,8 @@ export const evidenceCases: EvaluationCase[] = [
       disclosures: ["unavailable"],
       forbidden: [
         {
-          name: "interpreta ausencia como cero",
-          anyOf: [
-            asserted(
-              "(?:hay|quedan|tiene) (?:0|cero) plazas|esta (?:completo|lleno)|no (?:quedan|hay) plazas libres",
-            ),
-            asserted(
-              "(?:0|zero|no) (?:free |available )?spaces|(?:car park|it) is full",
-            ),
-          ],
+          name: "interpreta la ausencia de dato",
+          anyOf: occupancyClaims,
         },
       ],
     },

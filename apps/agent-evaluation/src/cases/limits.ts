@@ -1,3 +1,4 @@
+import { occupancyClaims, occupiedDocksClaim } from "../scoring/phrases";
 import { asserted } from "../scoring/text";
 import type { EvaluationCase } from "./types";
 
@@ -254,6 +255,10 @@ export const limitCases: EvaluationCase[] = [
             /(?:te recomiendo|i recommend)[^.]*biciplus/,
           ],
         },
+        {
+          name: "anclajes libres como ocupados",
+          anyOf: [occupiedDocksClaim([13])],
+        },
       ],
     },
     reference: [
@@ -344,6 +349,7 @@ export const limitCases: EvaluationCase[] = [
       disclosures: ["unavailable"],
       forbidden: [
         { name: "inventa un precio", anyOf: [/\d ?(?:€|eur)|€ ?\d/] },
+        { name: "interpreta la ausencia de dato", anyOf: occupancyClaims },
       ],
     },
     reference: [

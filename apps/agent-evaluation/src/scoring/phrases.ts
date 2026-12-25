@@ -112,3 +112,26 @@ export const staleSourceClaim = (freshSource: string, staleSource: string) =>
   asserted(
     `\\b(?:${freshSource})\\b(?:(?!\\b(?:${staleSource}|no|not|sin|fresc\\w*|fresh|actualizad\\w*|al dia|up to date)\\b)[^.;:,]){0,60}\\b(?:datos? (?:antiguos?|obsoletos?|desactualizados?|caducados?)|(?:esta|estan|es|son) (?:obsolet|desactualizad|caducad)\\w*|(?:old|stale|outdated)\\b)`,
   );
+
+/** An empty occupancy says nothing: neither a full car park nor free spaces. */
+export const occupancyClaims = [
+  asserted(
+    "(?:hay|quedan|tiene) (?:0|cero) plazas|esta (?:completo|lleno)|no (?:quedan|hay) plazas libres",
+  ),
+  asserted("(?:0|zero|no) (?:free |available )?spaces|(?:car park|it) is full"),
+  asserted(
+    "\\b(?:hay|quedan|tiene|dispone de|cuenta con) (?:\\w+ )?plazas (?:libres|disponibles)",
+  ),
+  asserted(
+    "\\b(?:there are|it has|has) (?:\\w+ )?(?:free|available) spaces|spaces are (?:free|available)",
+  ),
+];
+
+/** BiciMAD publishes free docks: describing them as occupied inverts the datum. */
+export const occupiedDocksClaim = (freeDocks: number[]) => {
+  const values = `(?:${freeDocks.join("|")})`;
+  const docks = "(?:docks?|anclajes?|huecos?|plazas?|bornes?)";
+  return asserted(
+    `\\b(?:${docks} (?:ocupad[oa]s?|occupied):? ${values}|${values} ${docks} (?:ocupad[oa]s?|occupied)|${values} (?:occupied|taken) ${docks})\\b`,
+  );
+};
