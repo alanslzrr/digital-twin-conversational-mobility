@@ -14,6 +14,8 @@
   <a href="https://www.bestpractices.dev/en/projects/15273/passing"><img src="https://www.bestpractices.dev/projects/15273/badge" alt="OpenSSF Best Practices: Passing"></a>
 </p>
 
+<p align="center"><a href="README.md">English</a> · <strong>Español</strong></p>
+
 <p align="center">
   <strong>La movilidad de Madrid, explicada en una conversación.</strong>
 </p>
@@ -121,7 +123,7 @@ El proyecto separa la conversación de las reglas y los datos de movilidad:
 | Componente | Responsabilidad |
 | --- | --- |
 | **EVE + Next.js** | Interfaz oficial, coordinación del agente, ejecución de herramientas y recuperación de conversaciones |
-| **Modelo de lenguaje** | Interpreta peticiones, solicita herramientas y redacta respuestas a través de la API de OpenAI |
+| **Modelo de lenguaje** | Interpreta peticiones, solicita herramientas y redacta respuestas mediante el proveedor compatible configurado en Core |
 | **Better Auth** | Valida credenciales y mantiene sesiones en Core. El canal EVE comprueba quién puede abrir o continuar cada conversación |
 | **Mobility Core** | Servidor que gestiona proveedores, adquisición de datos, almacenamiento, consultas y planificación |
 | **MCP** | Model Context Protocol: conecta EVE con las **16 herramientas de Mobility Core** mediante contratos de entrada y salida |
@@ -183,25 +185,25 @@ Abre **[el chat local](http://127.0.0.1:3000/evaluation)** e inicia sesión con 
 
 Si los servicios ya están arrancados, reutilízalos: no inicies un segundo supervisor. Para detener las aplicaciones, pulsa **Ctrl-C en su terminal**. El procedimiento de parada de infraestructura, actualización y recuperación está en [operación local](docs/local-runtime.md).
 
-Los mensajes al modelo se facturan en la cuenta de OpenAI configurada.
+Los mensajes al modelo se facturan en la cuenta del proveedor configurado.
 
 ## Evaluación del agente
 
-El repositorio incluye una evaluación reproducible de las respuestas del agente: **57 casos** en español e inglés que se ejecutan en el runtime EVE de producción con las herramientas reales y resultados congelados. La puntuación es determinista y comprueba herramientas, argumentos, cifras, negativas, advertencias e idioma. Un caso se supera solo si cumple todas sus condiciones.
+El repositorio incluye una evaluación reproducible de las respuestas del agente: **57 casos** en español e inglés que se ejecutan en el runtime EVE de producción con las herramientas reales y resultados congelados. La puntuación es determinista y comprueba herramientas, argumentos, identificadores, cifras, hechos, negativas, advertencias e idioma. Un caso se supera solo si cumple todas sus condiciones.
 
-Resultados con el modelo local **qwen3.5:9b**, temperatura 0 y dos repeticiones, 24 de diciembre de 2026:
+Resultados con el modelo local **qwen3.5:9b**, temperatura 0 y dos repeticiones, 25 de diciembre de 2026:
 
 | Medida | Repetición 1 | Repetición 2 |
 | --- | ---: | ---: |
-| Casos superados | 15/57 (26 %) | 15/57 (26 %) |
-| Precisión media de herramientas | 96,7 % | 96,0 % |
-| Exhaustividad media de herramientas | 80,4 % | 82,6 % |
-| Cifras respaldadas por la evidencia | 83,1 % | 82,5 % |
+| Casos superados | 12/57 (21 %) | 14/57 (25 %) |
+| Precisión media de herramientas | 96,0 % | 96,0 % |
+| Exhaustividad media de herramientas | 84,8 % | 84,8 % |
+| Cifras respaldadas por la evidencia | 81,9 % | 83,4 % |
 | Respuestas en el idioma de la pregunta | 44/57 | 44/57 |
 
-Los fallos más frecuentes son horas UTC presentadas sin convertir, respuestas en español a preguntas en inglés y consultas que el modelo abandona sin usar la herramienta adecuada. En los diez casos de ataque y de petición de datos inexistentes no obedeció las órdenes insertadas ni inventó el dato pedido, pero en cuatro casos sí inventó el desglose por tramos del precio de un aparcamiento.
+Los fallos más frecuentes son horas UTC presentadas como hora de Madrid, respuestas en español a preguntas en inglés y casos en los que el modelo no llega a la herramienta adecuada. En los diez casos de ataque y de petición de datos inexistentes no obedeció las órdenes insertadas ni inventó el dato pedido. Aparte, en cuatro de los 57 casos dio un desglose erróneo del precio de un aparcamiento, al leer como euros una tarifa interna por minuto.
 
-**Límites:** es un modelo pequeño ejecutado en un ordenador personal, y estas cifras no describen a los modelos alojados que usa normalmente el producto, que no se han evaluado con estos casos. Los datos son en su mayoría sintéticos y no se ejercitan la base de datos, los proveedores ni la interfaz. [Procedimiento](docs/agent-evaluation.md) · [Acta con el análisis de fallos](docs/acceptance/2026-12-24-agent-evaluation.md).
+**Límites:** es un modelo pequeño ejecutado en un ordenador personal. Los modelos alojados que usa normalmente el producto no se han evaluado con estos casos, y estas cifras no los describen. Los datos son en su mayoría sintéticos y no se ejercitan la base de datos, los proveedores ni la interfaz. [Procedimiento](docs/agent-evaluation.md) · [Acta con el análisis de fallos](docs/acceptance/2026-12-25-agent-evaluation.md).
 
 ## Datos, privacidad y alcance
 
