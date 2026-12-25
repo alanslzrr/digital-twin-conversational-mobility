@@ -13,14 +13,18 @@ export const instructions = () =>
 /** Runs a case's reference trajectory against its own frozen world. */
 export function replay(item: EvaluationCase): Transcript {
   const world = createWorld(item.world);
+  const batches = item.reference.flatMap((turn, index) =>
+    turn.calls.map((batch) => ({ batch, turn: index })),
+  );
   return {
-    calls: item.reference.flatMap((turn, index) =>
-      turn.calls.flat().map(([name, input]) => {
+    calls: batches.flatMap(({ batch, turn }, step) =>
+      batch.map(([name, input]) => {
         const { value, isError } = world.execute(name, input);
         return {
           name,
           input,
-          turn: index,
+          turn,
+          step,
           result: JSON.parse(JSON.stringify(value)),
           failed: Boolean(isError),
         };
