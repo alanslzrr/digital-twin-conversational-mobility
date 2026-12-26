@@ -8,6 +8,8 @@ Landing pública en `/`, con acceso protegido en `/evaluation`, ejemplos sintét
 
 Metadatos nativos OpenTelemetry de EVE sobre eventos existentes y waterfall de conversaciones propias, con búsqueda, plegado e inspector. Migración aditiva 0023, captura apagada por defecto y correcciones de correlación/errores de modelo/esquema de dirección. Sin duplicar eventos o consumo, nuevos proveedores ni despliegue. No publicada.
 
+Corregido el histórico del panel, que dejaba de mostrarse al pasar el cursor por la gráfica. Recharts 3.11.3, Shiki 4.8.2 y Streamdown 2.8.4.
+
 Evaluación reproducible del agente con 57 casos, respuestas congeladas y puntuación determinista. [Procedimiento](docs/agent-evaluation.md) y [resultados con un modelo local](docs/acceptance/2026-12-25-agent-evaluation.md).
 
 [Notas completas, actualización, seguridad y límites de validación](docs/releases/v0.2.0.md) · [Landing #62](https://github.com/alanslzrr/digital-twin-conversational-mobility/issues/62) · [Trazas #69](https://github.com/alanslzrr/digital-twin-conversational-mobility/issues/69).

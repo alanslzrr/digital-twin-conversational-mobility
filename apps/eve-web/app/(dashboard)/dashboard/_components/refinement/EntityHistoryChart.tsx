@@ -126,7 +126,10 @@ export function EntityHistoryChart({
                   content={
                     <ChartTooltipContent
                       className="dashboard-dialog rf-tooltip"
-                      labelFormatter={(v) => fullTime(Number(v), numberLocale)}
+                      // The first argument is the series name, not the time.
+                      labelFormatter={(_, [item]) =>
+                        item ? fullTime(item.payload.at, numberLocale) : null
+                      }
                     />
                   }
                 />
