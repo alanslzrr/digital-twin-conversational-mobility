@@ -8,6 +8,7 @@ Local adaptations:
 - Replace the app-name placeholder with mobai and use the user-approved transparent monochrome mark in the existing welcome heading and header; retain upstream layout, composer structure, Markdown, tool output and session URL behavior.
 - Mount the official chat behind the existing Better Auth gate at `/evaluation`, `/s` and `/s/[sessionId]`. Never copy upstream placeholder/local-development authorization.
 - Disable attachments and retain the evaluation text-length limit, matching the protected backend.
+- Remove the outer margin of a first or last code or diagram block in a message through its wrapper, which Streamdown adds since 2.8.2.
 - Preserve strict TypeScript settings with conditional optional properties and checked array access; format with the repository tooling.
 - Minimal login/logout controls use the same UI primitives. No gateway, provider, quota, ingestion or routing changes.
 
