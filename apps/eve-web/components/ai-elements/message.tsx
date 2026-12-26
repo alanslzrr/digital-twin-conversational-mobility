@@ -332,6 +332,8 @@ export const MessageResponse = memo(
     <Streamdown
       className={cn(
         "size-full [&>*:first-child]:mt-0 [&>*:last-child]:mb-0",
+        // Streamdown wraps code and diagram blocks, so their own margin is one level below.
+        "[&>*:first-child>[data-streamdown$=block]]:mt-0 [&>*:last-child>[data-streamdown$=block]]:mb-0",
         className,
       )}
       plugins={streamdownPlugins}
