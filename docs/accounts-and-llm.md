@@ -57,7 +57,7 @@ La cola cifra destinatario y enlace. Usa leases, idempotencia por mensaje, tres 
 
 ## Proveedores y modelos
 
-El catálogo inicial contiene perfiles **desactivados y sin modelos supuestos** para OpenAI, OpenRouter, Vercel AI Gateway, DeepSeek y OpenCode Zen/Go. Chat Completions usa `@ai-sdk/openai-compatible` 3.0.66 con AI SDK 7; Responses conserva el SDK OpenAI apuntando solo al transporte interno de Core.
+El catálogo inicial contiene perfiles **desactivados y sin modelos supuestos** para OpenAI, OpenRouter, Vercel AI Gateway, DeepSeek y OpenCode Zen/Go. Chat Completions usa `@ai-sdk/openai-compatible` 3.0.75 con AI SDK 7; Responses conserva el SDK OpenAI apuntando solo al transporte interno de Core.
 
 El administrador introduce identificadores libres o consulta `/models` con una credencial propia. Descubrir solo devuelve IDs **sin validar**; no genera texto ni habilita modelos. Antes de marcar un modelo listo, documenta su protocolo, herramientas, streaming, ventana de trabajo, máximo de salida, parámetros admitidos y requisitos de razonamiento. Solo se ofrecen modelos listos con herramientas y streaming. Anthropic Messages y otros protocolos quedan fuera.
 

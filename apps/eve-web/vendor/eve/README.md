@@ -180,7 +180,7 @@ context. No alternate agent or chat renderer is introduced.
 EVE 0.65.0 requires serializable model references at `turn.started`. Core binds the
 selection there; `step.started` rehydrates the concrete AI SDK 7 client from that
 immutable binding without changing provider, credential or funding. Both Responses
-and `@ai-sdk/openai-compatible` 3.0.66 target a fixed internal Core transport.
+and `@ai-sdk/openai-compatible` 3.0.75 target a fixed internal Core transport.
 Only non-secret binding metadata enters durable state; Core owns provider keys,
 endpoint validation and reservations. Context size is explicit, preventing
 implicit gateway discovery. Cross-provider history adaptation preserves tool
