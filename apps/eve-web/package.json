@@ -11,7 +11,7 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
-    "@ai-sdk/openai": "4.0.98",
+    "@ai-sdk/openai": "4.0.99",
     "@ai-sdk/openai-compatible": "3.0.75",
     "@mobility/contracts": "workspace:*",
     "@radix-ui/react-use-controllable-state": "1.2.6",
