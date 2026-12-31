@@ -18,7 +18,7 @@ Configuración contrastada con el código al 08/10/2026.
 | Componente | Dirección/configuración | Responsabilidad |
 | --- | --- | --- |
 | Web Next.js + EVE oficial 0.65.0 | `127.0.0.1:3000` | Chat y canal autorizado |
-| Mobility Core Next.js | `127.0.0.1:3001` | MCP, Better Auth 1.7.30 y movilidad |
+| Mobility Core Next.js | `127.0.0.1:3001` | MCP, Better Auth 1.7.32 y movilidad |
 | Agente EVE | `127.0.0.1:4274` | Ejecución de conversaciones; supervisado por Web |
 | OTP 2.10.0 | `127.0.0.1:8801/otp/gtfs/v1` | Rutas previstas; imagen fijada por digest |
 | PostgreSQL/PostGIS | `127.0.0.1:55432`; imagen `postgis/postgis:17-3.5` | Estado y geometrías; amd64 en Compose |
